@@ -15,6 +15,8 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        binding.mainButton.setOnClickListener(this)
     }
 
     override fun onClick(v: View) {

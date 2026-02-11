@@ -7,4 +7,17 @@
     android:layout_height="match_parent"
     tools:context=".ui.SplashScreen">
 
+    <ImageView
+        android:id="@+id/splash_screen_logo"
+        android:layout_width="220dp"
+        android:layout_height="220dp"
+        android:src="@drawable/bookdate_logo"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_marginBottom="80dp">
+
+    </ImageView>
+
 </androidx.constraintlayout.widget.ConstraintLayout>

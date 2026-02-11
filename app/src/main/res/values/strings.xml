@@ -14,4 +14,14 @@
     <string name="login_forgot_password">Esqueci minha senha</string>
 
     <string name="login_type_email">Digite seu email</string>
+    <string name="login_type_password">Digite sua senha</string>
+    <string name="login_type_email_and_password">Digite seu email e senha</string>
+
+    <!-- Firebase Messages -->
+    <string name="firebase_error_user_not_found">Usuário não encontrado</string>
+    <string name="firebase_error_invalid_credentials">Usuário ou senha incorretos</string>
+    <string name="firebase_error_network_problem">Ocorreu um erro de conexão</string>
+    <string name="firebase_error_unknown_error">Falha ao fazer login de usuário</string>
+
+    <string name="firebase_reset_password_email_sent">Email para resetar a senha enviado</string>
 </resources>

@@ -9,9 +9,9 @@
 
     <ImageView
         android:id="@+id/splash_screen_logo"
-        android:layout_width="220dp"
-        android:layout_height="220dp"
-        android:src="@drawable/bookdate_logo"
+        android:layout_width="130dp"
+        android:layout_height="130dp"
+        android:src="@drawable/logo_bookdate"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"

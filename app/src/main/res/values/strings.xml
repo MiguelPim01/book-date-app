@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">BookDate</string>
+
+    <!-- Main Activity strings -->
+    <string name="main_welcome">Bem-vindo ao BookDate</string>
+    <string name="main_app_description">Um app de relacionamentos baseado no seu gosto literário</string>
+    <string name="main_button">INICIAR</string>
 </resources>

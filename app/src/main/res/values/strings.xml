@@ -5,4 +5,13 @@
     <string name="main_welcome">Bem-vindo ao BookDate</string>
     <string name="main_app_description">Um app de relacionamentos baseado no seu gosto literário</string>
     <string name="main_button">INICIAR</string>
+
+    <!-- Login Activity strings -->
+    <string name="login_edit_email">Email</string>
+    <string name="login_edit_password">Senha</string>
+    <string name="login_button">ENTRAR</string>
+    <string name="login_register">Não possue uma conta? Cadastre-se</string>
+    <string name="login_forgot_password">Esqueci minha senha</string>
+
+    <string name="login_type_email">Digite seu email</string>
 </resources>

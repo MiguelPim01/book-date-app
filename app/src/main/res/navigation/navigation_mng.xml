@@ -16,6 +16,12 @@
         <action
             android:id="@+id/action_findMatchesFragment_to_userMatchesFragment"
             app:destination="@id/userMatchesFragment" />
+        <action
+            android:id="@+id/action_findMatchesFragment_to_profileFragment2"
+            app:destination="@id/profileFragment2" />
+        <action
+            android:id="@+id/action_findMatchesFragment_to_bookListFragment2"
+            app:destination="@id/bookListFragment2" />
     </fragment>
     <fragment
         android:id="@+id/userBooksFragment"
@@ -39,6 +45,42 @@
             app:destination="@id/findMatchesFragment" />
         <action
             android:id="@+id/action_userMatchesFragment_to_userBooksFragment"
+            app:destination="@id/userBooksFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/profileFragment2"
+        tools:layout="@layout/fragment_profile"
+        android:name="com.example.bookdate.ui.fragments.ProfileFragment"
+        android:label="ProfileFragment" >
+        <action
+            android:id="@+id/action_profileFragment2_to_bookListFragment2"
+            app:destination="@id/bookListFragment2" />
+        <action
+            android:id="@+id/action_profileFragment2_to_findMatchesFragment"
+            app:destination="@id/findMatchesFragment" />
+        <action
+            android:id="@+id/action_profileFragment2_to_userBooksFragment"
+            app:destination="@id/userBooksFragment" />
+        <action
+            android:id="@+id/action_profileFragment2_to_userMatchesFragment"
+            app:destination="@id/userMatchesFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/bookListFragment2"
+        tools:layout="@layout/fragment_book_list"
+        android:name="com.example.bookdate.ui.fragments.BookListFragment"
+        android:label="BookListFragment" >
+        <action
+            android:id="@+id/action_bookListFragment2_to_profileFragment2"
+            app:destination="@id/profileFragment2" />
+        <action
+            android:id="@+id/action_bookListFragment2_to_findMatchesFragment"
+            app:destination="@id/findMatchesFragment" />
+        <action
+            android:id="@+id/action_bookListFragment2_to_userMatchesFragment"
+            app:destination="@id/userMatchesFragment" />
+        <action
+            android:id="@+id/action_bookListFragment2_to_userBooksFragment"
             app:destination="@id/userBooksFragment" />
     </fragment>
 </navigation>

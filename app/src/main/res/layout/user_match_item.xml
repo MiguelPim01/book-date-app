@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/user_match_item"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingStart="24dp"
+    android:paddingEnd="24dp"
+    android:paddingTop="18dp"
+    android:paddingBottom="18dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:background="?attr/selectableItemBackground">
+
+    <!-- Foto (placeholder circular simples) -->
+    <ImageView
+        android:id="@+id/user_match_item_photo"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:src="@android:drawable/sym_def_app_icon"
+        android:scaleType="centerCrop"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        tools:srcCompat="@drawable/profile_placeholder" />
+
+    <!-- Telefone (linha de cima) -->
+    <TextView
+        android:id="@+id/user_match_item_phone"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:textSize="14sp"
+        android:text="@string/user_match_item_phone"
+        app:layout_constraintStart_toEndOf="@id/user_match_item_photo"
+        app:layout_constraintTop_toTopOf="@id/user_match_item_photo"
+        app:layout_constraintEnd_toEndOf="parent"
+        tools:text="27 99999-9999" />
+
+    <!-- Nome (linha de baixo) -->
+    <TextView
+        android:id="@+id/user_match_item_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="6dp"
+        android:textSize="14sp"
+        android:text="@string/user_match_item_name_placeholder"
+        app:layout_constraintStart_toEndOf="@id/user_match_item_photo"
+        app:layout_constraintTop_toBottomOf="@id/user_match_item_photo"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="@id/user_match_item_photo" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

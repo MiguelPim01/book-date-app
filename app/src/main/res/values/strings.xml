@@ -30,6 +30,17 @@
     <string name="register_fill_fields">Preencha todos os campos</string>
     <string name="register_diff_passwords">As senhas devem ser iguais</string>
 
+    <!-- Profile Fragment strings -->
+    <string name="profile_name">Nome do Usuário</string>
+    <string name="profile_age_genre">Idade . Gênero</string>
+    <string name="profile_phone_title">Telefone</string>
+    <string name="profile_phone_number">(00) 00000-0000</string>
+    <string name="profile_sexual_title">Orientação sexual</string>
+    <string name="profile_sexual_orientation">Orientação</string>
+    <string name="profile_adress_title">Endereço</string>
+    <string name="profile_adress_example">Rua Exemplo, 123 - Bairro, Cidade/UF</string>
+    <string name="profile_fav_genres">Gêneros literários favoritos</string>
+
     <!-- Firebase Messages -->
     <string name="firebase_error_user_not_found">Usuário não encontrado</string>
     <string name="firebase_error_invalid_credentials">Usuário ou senha incorretos</string>
@@ -55,4 +66,16 @@
     <string name="bottom_find_matches">Buscar</string>
     <string name="bottom_user_matches">Matches</string>
     <string name="bottom_user_books">Livros</string>
+
+    <!-- User Book Item strings -->
+    <string name="user_book_item_name_placeholder">O Senhor dos Anéis</string>
+    <string name="user_book_item_genre">Fantasia, Aventura</string>
+
+    <!-- Book Item strings -->
+    <string name="book_item_name_placeholder">Cem Anos de Solidão</string>
+    <string name="book_item_genre">1967</string>
+
+    <!-- User Match Item strings -->
+    <string name="user_match_item_name_placeholder">Ciclano</string>
+    <string name="user_match_item_phone">(27) 99999-9999</string>
 </resources>

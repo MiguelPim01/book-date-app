@@ -7,7 +7,6 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import com.example.bookdate.R
 import com.example.bookdate.databinding.FragmentBookListBinding
-import com.example.bookdate.databinding.FragmentProfileBinding
 
 class BookListFragment : Fragment(R.layout.fragment_book_list) {
 

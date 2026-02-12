@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/book_details"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/white"
+    android:padding="18dp"
+    tools:context=".ui.BookActivity">
+
+    <!-- Voltar -->
+    <ImageButton
+        android:id="@+id/book_details_back"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="@android:color/transparent"
+        android:scaleType="centerInside"
+        android:src="@drawable/less_svgrepo_com"
+        android:rotation="-90"
+        app:tint="@color/black"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <!-- Favoritar -->
+    <ImageButton
+        android:id="@+id/book_details_favorite"
+        android:layout_width="50dp"
+        android:layout_height="50dp"
+        android:background="@android:color/transparent"
+        android:scaleType="centerInside"
+        android:src="@drawable/fav_heart"
+        app:tint="@color/black"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Conteúdo rolável -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/book_details_scroll"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        app:layout_constraintTop_toBottomOf="@id/book_details_back"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <LinearLayout
+            android:id="@+id/book_details_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
+            android:paddingTop="12dp"
+            android:paddingBottom="24dp">
+
+            <!-- Capa do livro -->
+            <ImageView
+                android:id="@+id/book_details_cover"
+                android:layout_width="150dp"
+                android:layout_height="220dp"
+                android:scaleType="centerCrop"
+                tools:srcCompat="@drawable/book_placeholder" />
+
+            <!-- Chips de gêneros -->
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/book_details_genres"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                app:chipSpacingHorizontal="8dp"
+                app:chipSpacingVertical="8dp"
+                app:singleLine="false"
+                android:gravity="center">
+
+                <!-- Exemplos (remova no runtime e adicione via código/adapter) -->
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/book_details_genre_chip_1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/book_genre2"
+                    android:clickable="false"
+                    android:checkable="false"
+                    android:textSize="11sp"
+                    tools:ignore="HardcodedText" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/book_details_genre_chip_2"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/book_genre2"
+                    android:clickable="false"
+                    android:checkable="false"
+                    android:textSize="11sp"
+                    tools:ignore="HardcodedText" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <!-- Título -->
+            <TextView
+                android:id="@+id/book_details_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:textStyle="bold"
+                android:textSize="20sp"
+                android:text="@string/book_year" />
+
+            <!-- Autor -->
+            <TextView
+                android:id="@+id/book_details_author"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textSize="16sp"
+                android:text="@string/book_author" />
+
+            <!-- Descrição -->
+            <TextView
+                android:id="@+id/book_details_description"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="32dp"
+                android:gravity="center"
+                android:lineSpacingExtra="2dp"
+                android:textSize="15sp"
+                android:text="@string/book_description" />
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+
+
+

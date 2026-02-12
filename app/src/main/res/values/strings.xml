@@ -30,6 +30,14 @@
     <string name="register_fill_fields">Preencha todos os campos</string>
     <string name="register_diff_passwords">As senhas devem ser iguais</string>
 
+    <!-- Book Activity strings -->
+    <string name="book_title"></string>
+    <string name="book_year">1984</string>
+    <string name="book_author">Autor: George Orwell</string>
+    <string name="book_description">Descrição: clássico distópico que retrata um futuro totalitário sob vigilância constante do &quot;Grande Irmão&quot;</string>
+    <string name="book_genre1">Ficção Distópica</string>
+    <string name="book_genre2">Ficção Política</string>
+
     <!-- Profile Fragment strings -->
     <string name="profile_name">Nome do Usuário</string>
     <string name="profile_age_genre">Idade . Gênero</string>
@@ -40,6 +48,10 @@
     <string name="profile_adress_title">Endereço</string>
     <string name="profile_adress_example">Rua Exemplo, 123 - Bairro, Cidade/UF</string>
     <string name="profile_fav_genres">Gêneros literários favoritos</string>
+
+    <!-- Find Matches Fragment strings -->
+    <string name="find_matches_name_and_age">Andre Pacheco - 25</string>
+    <string name="find_matches_genres">Ficção científica, Animação,\nAventura</string>
 
     <!-- Firebase Messages -->
     <string name="firebase_error_user_not_found">Usuário não encontrado</string>

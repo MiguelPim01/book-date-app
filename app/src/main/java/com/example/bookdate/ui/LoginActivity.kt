@@ -45,7 +45,7 @@ class LoginActivity : AppCompatActivity(), View.OnClickListener {
         loginVM.getAuthResult().observe(this, Observer {
             when (it) {
                 is AuthResult.Success -> {
-                    TODO("Navegar para a próxima tela")
+                    TODO("Navegar para a próxima tela [TelaPrincipalDoApp]")
                 }
                 is AuthResult.Error -> {
                     val messageRes = when (it.type) {
@@ -107,8 +107,9 @@ class LoginActivity : AppCompatActivity(), View.OnClickListener {
             if (email == "") {
                 Snackbar.make(binding.root, R.string.login_type_email, Snackbar.LENGTH_LONG).show()
             }
-
-            loginVM.sendForgotPasswordEmail(email)
+            else {
+                loginVM.sendForgotPasswordEmail(email)
+            }
         }
     }
 }

@@ -5,6 +5,126 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:layout_margin="30dp"
     tools:context=".ui.RegisterActivity">
+
+    <ImageView
+        android:id="@+id/register_arrow_back"
+        android:layout_width="50dp"
+        android:layout_height="40dp"
+        android:src="@drawable/less_svgrepo_com"
+        android:rotation="-90"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+    </ImageView>
+
+    <TextView
+        android:id="@+id/register_name_back"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/register_name_back"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:layout_constraintTop_toTopOf="@+id/register_arrow_back"
+        app:layout_constraintBottom_toBottomOf="@+id/register_arrow_back"
+        app:layout_constraintStart_toEndOf="@+id/register_arrow_back">
+    </TextView>
+
+    <View
+        android:id="@+id/register_click_back_view"
+        android:layout_width="80dp"
+        android:layout_height="40dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+    </View>
+
+    <TextView
+        android:id="@+id/register_top_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/register_top_text"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/register_name_back"
+        android:layout_marginTop="80dp">
+    </TextView>
+
+    <EditText
+        android:id="@+id/register_edit_name"
+        android:layout_width="280dp"
+        android:layout_height="wrap_content"
+        android:hint="@string/register_edit_name"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/register_top_text"
+        android:layout_marginTop="50dp">
+    </EditText>
+
+    <EditText
+        android:id="@+id/register_edit_phone"
+        android:layout_width="280dp"
+        android:layout_height="wrap_content"
+        android:hint="@string/register_edit_phone"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/register_edit_name"
+        android:layout_marginTop="10dp">
+    </EditText>
+
+    <EditText
+        android:id="@+id/register_edit_email"
+        android:layout_width="280dp"
+        android:layout_height="wrap_content"
+        android:hint="@string/register_edit_email"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/register_edit_phone"
+        android:layout_marginTop="10dp">
+    </EditText>
+
+    <EditText
+        android:id="@+id/register_edit_password1"
+        android:layout_width="280dp"
+        android:layout_height="wrap_content"
+        android:hint="@string/register_edit_password1"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/register_edit_email"
+        android:layout_marginTop="10dp">
+    </EditText>
+
+    <EditText
+        android:id="@+id/register_edit_password2"
+        android:layout_width="280dp"
+        android:layout_height="wrap_content"
+        android:hint="@string/register_edit_password2"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/register_edit_password1"
+        android:layout_marginTop="10dp">
+    </EditText>
+
+    <Button
+        android:id="@+id/register_button"
+        android:layout_width="140dp"
+        android:layout_height="wrap_content"
+        android:text="@string/register_button"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/register_edit_password2"
+        android:layout_marginTop="100dp">
+    </Button>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

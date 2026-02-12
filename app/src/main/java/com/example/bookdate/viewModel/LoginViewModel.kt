@@ -22,12 +22,12 @@ class LoginViewModel(application: Application): AndroidViewModel(application = a
 
     fun login(email: String, password: String) {
         auth.signInWithEmailAndPassword(email.trim(), password.trim())
-            .addOnCompleteListener {
+            .addOnCompleteListener ({
                 if (it.isSuccessful) {
                     authResult.value = AuthResult.Success
                 }
-            }
-            .addOnFailureListener { e ->
+            })
+            .addOnFailureListener({ e ->
                 val error = when (e) {
                     is FirebaseAuthInvalidUserException -> AuthError.USER_NOT_FOUND
                     is FirebaseAuthInvalidCredentialsException -> AuthError.INVALID_CREDENTIALS
@@ -35,7 +35,7 @@ class LoginViewModel(application: Application): AndroidViewModel(application = a
                     else -> AuthError.UNKNOWN_ERROR
                 }
                 authResult.value = AuthResult.Error(error)
-            }
+            })
     }
     fun checkUserLoggedIn() {
         if (auth.currentUser != null) {
@@ -45,10 +45,10 @@ class LoginViewModel(application: Application): AndroidViewModel(application = a
 
     fun sendForgotPasswordEmail(email: String) {
         auth.sendPasswordResetEmail(email.trim())
-            .addOnSuccessListener {
+            .addOnSuccessListener({
                 resetEmailResult.value = ResetEmailResult.Success
-            }
-            .addOnFailureListener { e ->
+            })
+            .addOnFailureListener({ e ->
                 val error = when (e){
                     is FirebaseNetworkException -> AuthError.NETWORK_ERROR
                     is FirebaseAuthInvalidUserException -> AuthError.USER_NOT_FOUND
@@ -56,6 +56,6 @@ class LoginViewModel(application: Application): AndroidViewModel(application = a
                 }
 
                 resetEmailResult.value = ResetEmailResult.Error(error)
-            }
+            })
     }
 }

@@ -30,6 +30,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/login_logo"
+        app:layout_constraintBottom_toTopOf="@+id/login_edit_email"
         android:layout_marginTop="5dp">
     </TextView>
 
@@ -40,6 +41,7 @@
         app:layout_constraintTop_toBottomOf="@+id/login_app_name"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toTopOf="@+id/login_edit_password"
         android:hint="@string/login_edit_email"
         android:layout_marginTop="70dp">
     </EditText>
@@ -51,6 +53,7 @@
         app:layout_constraintTop_toBottomOf="@+id/login_edit_email"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toTopOf="@+id/login_button"
         android:hint="@string/login_edit_password">
     </EditText>
 
@@ -74,6 +77,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/login_button"
+        app:layout_constraintBottom_toTopOf="@+id/login_forgot_password"
         android:layout_marginTop="150dp">
     </TextView>
 
@@ -84,7 +88,8 @@
         android:text="@string/login_forgot_password"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/login_register">
+        app:layout_constraintTop_toBottomOf="@+id/login_register"
+        app:layout_constraintBottom_toBottomOf="parent">
     </TextView>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

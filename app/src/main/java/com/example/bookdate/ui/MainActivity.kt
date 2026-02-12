@@ -1,11 +1,14 @@
 package com.example.bookdate.ui
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
+import androidx.navigation.fragment.NavHostFragment
+import androidx.navigation.ui.AppBarConfiguration
+import androidx.navigation.ui.setupWithNavController
 import com.example.bookdate.R
 import com.example.bookdate.databinding.ActivityMainBinding
+import com.google.android.material.snackbar.Snackbar
 
 class MainActivity : AppCompatActivity(), View.OnClickListener {
 
@@ -16,13 +19,33 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        binding.mainButton.setOnClickListener(this)
+        binding.toolbar.inflateMenu(R.menu.menu_toolbar)
+        binding.toolbar.setOnMenuItemClickListener({
+            if (it.itemId == R.id.toolbar_logout) {
+                Snackbar.make(binding.root, "Logout", Snackbar.LENGTH_SHORT).show()
+                TODO("Implementar o Logout")
+            }
+
+            true
+        })
+
+        setToolbarDrawerAndNavBottom()
     }
 
     override fun onClick(v: View) {
-        if (v.id == R.id.main_button) {
-            startActivity(Intent(this, LoginActivity::class.java))
-            finish()
-        }
+
     }
+
+    fun setToolbarDrawerAndNavBottom() {
+        val navHostFrag = supportFragmentManager.findFragmentById(R.id.fragmentContainerView) as NavHostFragment
+        val navController = navHostFrag.navController
+
+        binding.navigationDrawer.setupWithNavController(navController)
+        binding.bottomNavMenu.setupWithNavController(navController)
+
+        val appBarConfiguration = AppBarConfiguration(navController.graph, binding.drawerLayout)
+
+        binding.toolbar.setupWithNavController(navController, appBarConfiguration)
+    }
+
 }

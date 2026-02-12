@@ -44,8 +44,9 @@ class LoginActivity : AppCompatActivity(), View.OnClickListener {
     fun setObserver() {
         loginVM.getAuthResult().observe(this, Observer {
             when (it) {
-                is AuthResult.Success -> {
-                    TODO("Navegar para a próxima tela [TelaPrincipalDoApp]")
+                is AuthResult.Success -> { // Quando o Login é feito com sucesso navega para a tela principal do app
+                    startActivity(Intent(this, MainActivity::class.java))
+                    finish()
                 }
                 is AuthResult.Error -> {
                     val messageRes = when (it.type) {

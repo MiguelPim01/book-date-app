@@ -1,10 +1,10 @@
 <resources>
     <string name="app_name">BookDate</string>
 
-    <!-- Main Activity strings -->
-    <string name="main_welcome">Bem-vindo ao BookDate</string>
-    <string name="main_app_description">Um app de relacionamentos baseado no seu gosto literário</string>
-    <string name="main_button">INICIAR</string>
+    <!-- Greetings Activity strings -->
+    <string name="greetings_welcome">Bem-vindo ao BookDate</string>
+    <string name="greetings_app_description">Um app de relacionamentos baseado no seu gosto literário</string>
+    <string name="greetings_button">INICIAR</string>
 
     <!-- Login Activity strings -->
     <string name="login_edit_email">Email</string>
@@ -39,4 +39,20 @@
     <string name="firebase_error_user_collition">Usuário já existe</string>
 
     <string name="firebase_reset_password_email_sent">Email para resetar a senha enviado</string>
+
+    <!-- Toolbar Labels -->
+    <string name="toolbar_find_matches">Buscar Matches</string>
+    <string name="toolbar_user_matches">Meus Matches</string>
+    <string name="toolbar_user_books">Meus Livros</string>
+    <string name="toolbar_logout">Logout</string>
+
+    <!-- Drawer Labels -->
+    <string name="drawer_profile">Perfil</string>
+    <string name="drawer_books">Livros</string>
+    <string name="drawer_logout">Logout</string>
+
+    <!-- Bottom Labels -->
+    <string name="bottom_find_matches">Buscar</string>
+    <string name="bottom_user_matches">Matches</string>
+    <string name="bottom_user_books">Livros</string>
 </resources>

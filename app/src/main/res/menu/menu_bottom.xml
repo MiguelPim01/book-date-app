@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/findMatchesFragment"
+        android:title="@string/bottom_find_matches"
+        android:icon="@drawable/match"
+        />
+
+    <item
+        android:id="@+id/userMatchesFragment"
+        android:title="@string/bottom_user_matches"
+        android:icon="@drawable/heart"
+        />
+
+    <item
+        android:id="@+id/userBooksFragment"
+        android:title="@string/bottom_user_books"
+        android:icon="@drawable/book_icon"
+        />
+
+</menu>

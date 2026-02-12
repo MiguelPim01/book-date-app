@@ -1,6 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/navigation_mng">
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/navigation_mng"
+    app:startDestination="@id/findMatchesFragment">
 
+    <fragment
+        android:id="@+id/findMatchesFragment"
+        tools:layout="@layout/fragment_find_matches"
+        android:name="com.example.bookdate.ui.fragments.FindMatchesFragment"
+        android:label="@string/toolbar_find_matches" >
+        <action
+            android:id="@+id/action_findMatchesFragment_to_userBooksFragment"
+            app:destination="@id/userBooksFragment" />
+        <action
+            android:id="@+id/action_findMatchesFragment_to_userMatchesFragment"
+            app:destination="@id/userMatchesFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/userBooksFragment"
+        tools:layout="@layout/fragment_user_books"
+        android:name="com.example.bookdate.ui.fragments.UserBooksFragment"
+        android:label="@string/toolbar_user_books" >
+        <action
+            android:id="@+id/action_userBooksFragment_to_findMatchesFragment"
+            app:destination="@id/findMatchesFragment" />
+        <action
+            android:id="@+id/action_userBooksFragment_to_userMatchesFragment"
+            app:destination="@id/userMatchesFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/userMatchesFragment"
+        tools:layout="@layout/fragment_user_matches"
+        android:name="com.example.bookdate.ui.fragments.UserMatchesFragment"
+        android:label="@string/toolbar_user_matches" >
+        <action
+            android:id="@+id/action_userMatchesFragment_to_findMatchesFragment"
+            app:destination="@id/findMatchesFragment" />
+        <action
+            android:id="@+id/action_userMatchesFragment_to_userBooksFragment"
+            app:destination="@id/userBooksFragment" />
+    </fragment>
 </navigation>

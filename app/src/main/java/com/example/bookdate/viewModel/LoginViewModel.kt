@@ -11,6 +11,7 @@ import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
+import com.google.firebase.auth.GoogleAuthProvider
 
 class LoginViewModel(application: Application): AndroidViewModel(application = application) {
     private val auth = FirebaseAuth.getInstance()
@@ -37,6 +38,26 @@ class LoginViewModel(application: Application): AndroidViewModel(application = a
                 authResult.value = AuthResult.Error(error)
             })
     }
+
+    fun loginWithGoogle(idToken: String) {
+        val credential = GoogleAuthProvider.getCredential(idToken, null)
+        auth.signInWithCredential(credential)
+            .addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    authResult.value = AuthResult.Success
+                }
+            }
+            .addOnFailureListener { e ->
+                val error = when (e) {
+                    is FirebaseAuthInvalidUserException -> AuthError.USER_NOT_FOUND
+                    is FirebaseAuthInvalidCredentialsException -> AuthError.INVALID_CREDENTIALS
+                    is FirebaseNetworkException -> AuthError.NETWORK_ERROR
+                    else -> AuthError.UNKNOWN_ERROR
+                }
+                authResult.value = AuthResult.Error(error)
+            }
+    }
+
     fun checkUserLoggedIn() {
         if (auth.currentUser != null) {
             authResult.value = AuthResult.Success

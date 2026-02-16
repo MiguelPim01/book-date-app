@@ -14,11 +14,33 @@ import com.example.bookdate.utils.AuthResult
 import com.example.bookdate.utils.ResetEmailResult
 import com.example.bookdate.viewModel.LoginViewModel
 import com.google.android.material.snackbar.Snackbar
+import androidx.activity.result.contract.ActivityResultContracts
+import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.android.gms.auth.api.signin.GoogleSignInClient
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions
+import com.google.android.gms.common.api.ApiException
 
 class LoginActivity : AppCompatActivity(), View.OnClickListener {
 
     private lateinit var binding: ActivityLoginBinding
     private lateinit var loginVM: LoginViewModel
+    private lateinit var googleSignInClient: GoogleSignInClient // Cliente do Google
+
+    // Launcher para receber o resultado do Login do Google (Substituto do onActivityResult)
+    private val googleSignInLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
+            try {
+                // Login com Google deu certo, agora pegamos o token para mandar pro Firebase
+                val account = task.getResult(ApiException::class.java)
+                account.idToken?.let { token ->
+                    loginVM.loginWithGoogle(token)
+                }
+            } catch (e: ApiException) {
+                Snackbar.make(binding.root, "Erro no Login Google: ${e.statusCode}", Snackbar.LENGTH_LONG).show()
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -27,18 +49,27 @@ class LoginActivity : AppCompatActivity(), View.OnClickListener {
 
         loginVM = ViewModelProvider(this).get(LoginViewModel::class.java)
 
-        // Listeners para o botão de login
-        binding.loginButton.setOnClickListener(this)
+        // Configuração do Google Sign In
+        setupGoogleSignIn()
 
-        // Listeners para quando o usuário esquecer a senha / registrar
+        // Listeners
+        binding.loginButton.setOnClickListener(this)
+        binding.loginGoogleButton.setOnClickListener(this) // Listener para o novo botão
         binding.loginRegister.setOnClickListener(this)
         binding.loginForgotPassword.setOnClickListener(this)
 
-        // Observador para as mensagens do LoginViewModel
         setObserver()
-
-        // Checa se usuário já está logado
         loginVM.checkUserLoggedIn()
+    }
+
+    private fun setupGoogleSignIn() {
+        // R.string.default_web_client_id é gerado automaticamente pelo plugin google-services
+        val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+            .requestIdToken(getString(R.string.default_web_client_id))
+            .requestEmail()
+            .build()
+
+        googleSignInClient = GoogleSignIn.getClient(this, gso)
     }
 
     fun setObserver() {
@@ -96,6 +127,11 @@ class LoginActivity : AppCompatActivity(), View.OnClickListener {
             }
 
             loginVM.login(email, password)
+        }
+        else if (v.id == R.id.login_google_button) {
+            // Inicia o fluxo do Google
+            val signInIntent = googleSignInClient.signInIntent
+            googleSignInLauncher.launch(signInIntent)
         }
         else if (v.id == R.id.login_register) {
             // Usuário clicou para se registrar

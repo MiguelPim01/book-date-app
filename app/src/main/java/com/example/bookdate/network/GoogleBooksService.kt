@@ -26,4 +26,12 @@ interface GoogleBooksService {
                 .create(GoogleBooksService::class.java)
         }
     }
+
+    @GET("volumes")
+    fun searchBooks(
+        @Query("q") query: String,
+        @Query("maxResults") maxResults: Int = 20,
+        @Query("startIndex") startIndex: Int, // NOVO CAMPO
+        @Query("key") apiKey: String
+    ): Call<GoogleBooksResponse>
 }

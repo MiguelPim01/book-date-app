@@ -51,7 +51,7 @@
         android:id="@+id/profileFragment2"
         tools:layout="@layout/fragment_profile"
         android:name="com.example.bookdate.ui.fragments.ProfileFragment"
-        android:label="ProfileFragment" >
+        android:label="@string/profilefragment" >
         <action
             android:id="@+id/action_profileFragment2_to_bookListFragment2"
             app:destination="@id/bookListFragment2" />
@@ -66,10 +66,20 @@
             app:destination="@id/userMatchesFragment" />
     </fragment>
     <fragment
+        android:id="@+id/bookDetailsFragment"
+        android:name="com.example.bookdate.ui.fragments.BookDetailsFragment"
+        android:label="@string/detalhes_do_livro"
+        tools:layout="@layout/fragment_book_details">
+
+        <argument
+            android:name="bookItem"
+            app:argType="com.example.bookdate.model.BookItem" />
+    </fragment>
+    <fragment
         android:id="@+id/bookListFragment2"
         tools:layout="@layout/fragment_book_list"
         android:name="com.example.bookdate.ui.fragments.BookListFragment"
-        android:label="BookListFragment" >
+        android:label="@string/booklistfragment" >
         <action
             android:id="@+id/action_bookListFragment2_to_profileFragment2"
             app:destination="@id/profileFragment2" />
@@ -82,5 +92,8 @@
         <action
             android:id="@+id/action_bookListFragment2_to_userBooksFragment"
             app:destination="@id/userBooksFragment" />
+        <action
+            android:id="@+id/action_bookListFragment2_to_bookDetailsFragment"
+            app:destination="@id/bookDetailsFragment" />
     </fragment>
 </navigation>

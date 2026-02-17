@@ -92,4 +92,7 @@
     <!-- User Match Item strings -->
     <string name="user_match_item_name_placeholder">Ciclano</string>
     <string name="user_match_item_phone">(27) 99999-9999</string>
+    <string name="detalhes_do_livro">Detalhes do Livro</string>
+    <string name="booklistfragment">BookListFragment</string>
+    <string name="profilefragment">ProfileFragment</string>
 </resources>

@@ -71,7 +71,7 @@
 
     <!-- Drawer Labels -->
     <string name="drawer_profile">Perfil</string>
-    <string name="drawer_books">Livros</string>
+    <string name="drawer_books">Bestsellers</string>
     <string name="drawer_logout">Logout</string>
 
     <!-- Bottom Labels -->
@@ -82,6 +82,8 @@
     <!-- User Book Item strings -->
     <string name="user_book_item_name_placeholder">O Senhor dos Anéis</string>
     <string name="user_book_item_genre">Fantasia, Aventura</string>
+
+    <string name="book_list_search_hint">Busque por título...</string>
 
     <!-- Book Item strings -->
     <string name="book_item_name_placeholder">Cem Anos de Solidão</string>

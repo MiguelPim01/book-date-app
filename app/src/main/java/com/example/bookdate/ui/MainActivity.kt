@@ -47,10 +47,41 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
         val navHostFrag = supportFragmentManager.findFragmentById(R.id.fragmentContainerView) as NavHostFragment
         val navController = navHostFrag.navController
 
-        binding.navigationDrawer.setupWithNavController(navController)
+        // Vincula a gaveta lateral ao controlador
+//        binding.navigationDrawer.setupWithNavController(navController)
+
+        binding.navigationDrawer.setNavigationItemSelectedListener { menuItem ->
+            // Mostra qual ID está sendo clicado de verdade
+            val idClicado = resources.getResourceEntryName(menuItem.itemId)
+            android.widget.Toast.makeText(this, "Cliquei em: $idClicado", android.widget.Toast.LENGTH_LONG).show()
+
+            // Tenta navegar manualmente para forçar o teste
+            try {
+                navController.navigate(menuItem.itemId)
+            } catch (e: Exception) {
+                android.widget.Toast.makeText(this, "Erro Nav: ${e.message}", android.widget.Toast.LENGTH_LONG).show()
+            }
+
+            // Fecha a gaveta (opcional)
+            binding.drawerLayout.closeDrawers()
+            true
+        }
+
+        // Vincula o menu inferior ao controlador
         binding.bottomNavMenu.setupWithNavController(navController)
 
-        val appBarConfiguration = AppBarConfiguration(navController.graph, binding.drawerLayout)
+        // CORREÇÃO AQUI: Define todos os fragmentos principais como "Top Level"
+        // Isso impede que a seta de voltar apareça na Toolbar quando você navega pela gaveta
+        val appBarConfiguration = AppBarConfiguration(
+            setOf(
+                R.id.findMatchesFragment,  // Tela Inicial
+                R.id.bookListFragment2,    // Tela de Livros
+                R.id.profileFragment2,     // Perfil
+                R.id.userBooksFragment,    // Meus Livros
+                R.id.userMatchesFragment   // Matches
+            ),
+            binding.drawerLayout
+        )
 
         binding.toolbar.setupWithNavController(navController, appBarConfiguration)
     }

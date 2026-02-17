@@ -4,13 +4,13 @@
     xmlns:android="http://schemas.android.com/apk/res/android">
 
     <item
-        android:id="@+id/profileFragment"
+        android:id="@+id/profileFragment2"
         android:title="@string/drawer_profile"
         android:icon="@drawable/profile"
         />
 
     <item
-        android:id="@+id/bookListFragment"
+        android:id="@+id/bookListFragment2"
         android:title="@string/drawer_books"
         android:icon="@drawable/book_placeholder"
         />

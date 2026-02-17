@@ -5,8 +5,10 @@ import android.os.Bundle
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModelProvider
+import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
+import androidx.navigation.ui.NavigationUI
 import androidx.navigation.ui.setupWithNavController
 import com.example.bookdate.R
 import com.example.bookdate.databinding.ActivityMainBinding
@@ -16,6 +18,7 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var mainVM: MainViewModel
+    private lateinit var navController: NavController
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -24,66 +27,104 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
 
         mainVM = ViewModelProvider(this).get(MainViewModel::class.java)
 
+        // Configuração do Menu da Toolbar (Logout)
         binding.toolbar.inflateMenu(R.menu.menu_toolbar)
-        binding.toolbar.setOnMenuItemClickListener({
+        binding.toolbar.setOnMenuItemClickListener {
             if (it.itemId == R.id.toolbar_logout) {
                 mainVM.logout()
-
                 startActivity(Intent(this, LoginActivity::class.java))
                 finish()
             }
-
-            true
-        })
-
-        setToolbarDrawerAndNavBottom()
-    }
-
-    override fun onClick(v: View) {
-
-    }
-
-    fun setToolbarDrawerAndNavBottom() {
-        val navHostFrag = supportFragmentManager.findFragmentById(R.id.fragmentContainerView) as NavHostFragment
-        val navController = navHostFrag.navController
-
-        // Vincula a gaveta lateral ao controlador
-//        binding.navigationDrawer.setupWithNavController(navController)
-
-        binding.navigationDrawer.setNavigationItemSelectedListener { menuItem ->
-            // Mostra qual ID está sendo clicado de verdade
-            val idClicado = resources.getResourceEntryName(menuItem.itemId)
-            android.widget.Toast.makeText(this, "Cliquei em: $idClicado", android.widget.Toast.LENGTH_LONG).show()
-
-            // Tenta navegar manualmente para forçar o teste
-            try {
-                navController.navigate(menuItem.itemId)
-            } catch (e: Exception) {
-                android.widget.Toast.makeText(this, "Erro Nav: ${e.message}", android.widget.Toast.LENGTH_LONG).show()
-            }
-
-            // Fecha a gaveta (opcional)
-            binding.drawerLayout.closeDrawers()
             true
         }
 
-        // Vincula o menu inferior ao controlador
-        binding.bottomNavMenu.setupWithNavController(navController)
-
-        // CORREÇÃO AQUI: Define todos os fragmentos principais como "Top Level"
-        // Isso impede que a seta de voltar apareça na Toolbar quando você navega pela gaveta
-        val appBarConfiguration = AppBarConfiguration(
-            setOf(
-                R.id.findMatchesFragment,  // Tela Inicial
-                R.id.bookListFragment2,    // Tela de Livros
-                R.id.profileFragment2,     // Perfil
-                R.id.userBooksFragment,    // Meus Livros
-                R.id.userMatchesFragment   // Matches
-            ),
-            binding.drawerLayout
-        )
-
-        binding.toolbar.setupWithNavController(navController, appBarConfiguration)
+        setupNavigation()
     }
 
+    override fun onClick(v: View) {}
+
+    private fun setupNavigation() {
+        val navHostFrag = supportFragmentManager.findFragmentById(R.id.fragmentContainerView) as NavHostFragment
+        navController = navHostFrag.navController
+
+        // 1. CONFIGURAÇÃO DA GAVETA (DRAWER)
+        binding.navigationDrawer.setNavigationItemSelectedListener { menuItem ->
+            binding.drawerLayout.closeDrawers()
+
+            // Navegação segura: limpa a pilha até o início antes de abrir a gaveta
+            val navOptions = androidx.navigation.NavOptions.Builder()
+                .setLaunchSingleTop(true)
+                .setPopUpTo(navController.graph.startDestinationId, false)
+                .build()
+
+            try {
+                navController.navigate(menuItem.itemId, null, navOptions)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+            true
+        }
+
+        // 2. LISTENER DE SELEÇÃO (Troca de abas normal)
+        binding.bottomNavMenu.setOnItemSelectedListener { item ->
+            if (item.itemId == R.id.findMatchesFragment) {
+                // Buscar: Sempre limpa a pilha (botão de pânico)
+                navController.popBackStack(navController.graph.startDestinationId, false)
+                true
+            } else {
+                // Outros: Comportamento padrão de navegação
+                NavigationUI.onNavDestinationSelected(item, navController)
+                true
+            }
+        }
+
+        // 3. LISTENER DE RE-SELEÇÃO (Onde consertamos seu bug)
+        binding.bottomNavMenu.setOnItemReselectedListener { item ->
+            val currentId = navController.currentDestination?.id
+            // Lista de telas da gaveta
+            val drawerDestinations = setOf(R.id.profileFragment2, R.id.bookListFragment2)
+
+            if (item.itemId == R.id.findMatchesFragment) {
+                navController.popBackStack(navController.graph.startDestinationId, false)
+            }
+            // CORREÇÃO: Se estamos numa tela de gaveta, forçamos a navegação
+            else if (currentId in drawerDestinations) {
+                NavigationUI.onNavDestinationSelected(item, navController)
+            }
+            // Se não estiver na gaveta, o clique repetido não faz nada (padrão)
+        }
+
+        // 4. SINCRONIZAÇÃO VISUAL (Mantém ícones corretos)
+        navController.addOnDestinationChangedListener { _, destination, _ ->
+            val isBottomNavItem = destination.id in setOf(
+                R.id.findMatchesFragment,
+                R.id.userMatchesFragment,
+                R.id.userBooksFragment
+            )
+
+            if (!isBottomNavItem) {
+                // Se foi pra gaveta, desmarca o menu de baixo visualmente
+                binding.bottomNavMenu.menu.setGroupCheckable(0, true, false)
+                for (i in 0 until binding.bottomNavMenu.menu.size()) {
+                    binding.bottomNavMenu.menu.getItem(i).isChecked = false
+                }
+                binding.bottomNavMenu.menu.setGroupCheckable(0, true, true)
+            } else {
+                // Se voltou pro menu, remarca o item certo
+                val menu = binding.bottomNavMenu.menu
+                menu.findItem(destination.id)?.isChecked = true
+            }
+        }
+
+        // 5. CONFIGURAÇÃO DA TOOLBAR
+        val topLevelDestinations = setOf(
+            R.id.findMatchesFragment,
+            R.id.userMatchesFragment,
+            R.id.userBooksFragment,
+            R.id.profileFragment2,
+            R.id.bookListFragment2
+        )
+        val appBarConfiguration = AppBarConfiguration(topLevelDestinations, binding.drawerLayout)
+        binding.toolbar.setupWithNavController(navController, appBarConfiguration)
+    }
 }

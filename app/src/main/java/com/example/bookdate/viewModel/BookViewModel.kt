@@ -5,9 +5,13 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.example.bookdate.BuildConfig
+import com.example.bookdate.data.local.AppDatabase
+import com.example.bookdate.data.local.FavoriteBook
+import androidx.lifecycle.viewModelScope
 import com.example.bookdate.model.BookItem
 import com.example.bookdate.model.GoogleBooksResponse
 import com.example.bookdate.network.GoogleBooksService
+import kotlinx.coroutines.launch
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -29,6 +33,11 @@ class BookViewModel(application: Application) : AndroidViewModel(application) {
     private var currentStartIndex = 0
     private var isRequestInProgress = false
     var isLastPage = false
+
+    private val bookDao = AppDatabase.getDatabase(application).bookDao()
+
+    // LiveData para a lista de favoritos
+    val favoriteBooks: LiveData<List<FavoriteBook>> = bookDao.getAllFavorites()
 
     fun searchBooks(query: String, isNewSearch: Boolean = true) {
         if (isRequestInProgress) return
@@ -75,5 +84,29 @@ class BookViewModel(application: Application) : AndroidViewModel(application) {
 
     fun loadNextPage() {
         searchBooks(currentQuery, isNewSearch = false)
+    }
+
+    fun saveToFavorites(bookItem: BookItem) {
+        viewModelScope.launch {
+            val info = bookItem.volumeInfo
+            val genres = info.categories?.joinToString(", ") ?: "Gênero não informado"
+            val thumbnail = info.imageLinks?.thumbnail?.replace("http://", "https://")
+
+            val favorite = FavoriteBook(
+                id = bookItem.id,
+                title = info.title,
+                author = info.authors?.joinToString(", ") ?: "Desconhecido",
+                genres = genres,
+                thumbnail = thumbnail
+            )
+            bookDao.saveBook(favorite)
+        }
+    }
+
+    // Opcional: Função para deletar
+    fun deleteFavorite(book: FavoriteBook) {
+        viewModelScope.launch {
+            bookDao.deleteBook(book)
+        }
     }
 }

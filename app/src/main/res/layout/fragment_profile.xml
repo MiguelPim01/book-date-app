@@ -1,155 +1,88 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/profileScroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:padding="16dp">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/profileRoot"
+    <ImageView
+        android:id="@+id/ivProfileImage"
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        android:src="@drawable/profile_placeholder"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="32dp"/>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilName"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="16dp">
+        android:hint="Nome"
+        android:layout_marginTop="32dp"
+        app:layout_constraintTop_toBottomOf="@+id/ivProfileImage">
 
-        <!-- Foto de perfil -->
-        <com.google.android.material.imageview.ShapeableImageView
-            android:id="@+id/ivProfilePhoto"
-            android:layout_width="96dp"
-            android:layout_height="96dp"
-            android:contentDescription="@string/app_name"
-            android:scaleType="centerCrop"
-            android:src="@drawable/profile_placeholder"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
-
-        <!-- Nome -->
-        <TextView
-            android:id="@+id/tvName"
-            android:layout_width="0dp"
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etProfileName"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:text="@string/profile_name"
-            android:textAppearance="?attr/textAppearanceHeadlineSmall"
-            android:textStyle="bold"
-            app:layout_constraintStart_toEndOf="@id/ivProfilePhoto"
-            app:layout_constraintTop_toTopOf="@id/ivProfilePhoto"
-            app:layout_constraintEnd_toEndOf="parent" />
+            android:enabled="false"/> </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- Linha com idade e gênero -->
-        <TextView
-            android:id="@+id/tvAgeGender"
-            android:layout_width="0dp"
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilEmail"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Email"
+        android:layout_marginTop="16dp"
+        app:layout_constraintTop_toBottomOf="@+id/tilName">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etProfileEmail"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginTop="6dp"
-            android:text="@string/profile_age_genre"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            app:layout_constraintStart_toEndOf="@id/ivProfilePhoto"
-            app:layout_constraintTop_toBottomOf="@id/tvName"
-            app:layout_constraintEnd_toEndOf="parent" />
+            android:enabled="false"/>
+    </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- Card com informações -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardProfileInfo"
-            android:layout_width="0dp"
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilBio"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Bio / Sobre mim"
+        android:layout_marginTop="16dp"
+        app:layout_constraintTop_toBottomOf="@+id/tilEmail">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etProfileBio"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:cardUseCompatPadding="true"
-            app:layout_constraintTop_toBottomOf="@id/ivProfilePhoto"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
+            android:enabled="false"
+            android:lines="3"
+            android:gravity="top"/>
+    </com.google.android.material.textfield.TextInputLayout>
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
+    <Button
+        android:id="@+id/btnEditProfile"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="Editar Perfil"
+        android:layout_marginTop="32dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/btnSaveProfile"
+        app:layout_constraintTop_toBottomOf="@+id/tilBio"
+        android:layout_marginEnd="8dp"/>
 
-                <!-- Telefone -->
-                <TextView
-                    android:id="@+id/labelPhone"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/profile_phone_title"
-                    android:textAppearance="?attr/textAppearanceLabelLarge"
-                    android:textStyle="bold" />
+    <Button
+        android:id="@+id/btnSaveProfile"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="Salvar"
+        android:layout_marginTop="32dp"
+        android:enabled="false"
+        app:layout_constraintStart_toEndOf="@+id/btnEditProfile"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/tilBio"
+        android:layout_marginStart="8dp"/>
 
-                <TextView
-                    android:id="@+id/tvPhone"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="@string/profile_phone_number"
-                    android:textAppearance="?attr/textAppearanceBodyMedium" />
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="12dp" />
-
-                <!-- Orientação sexual -->
-                <TextView
-                    android:id="@+id/labelOrientation"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/profile_sexual_title"
-                    android:textAppearance="?attr/textAppearanceLabelLarge"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tvOrientation"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="@string/profile_sexual_orientation"
-                    android:textAppearance="?attr/textAppearanceBodyMedium" />
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="12dp" />
-
-                <!-- Endereço -->
-                <TextView
-                    android:id="@+id/labelAddress"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/profile_adress_title"
-                    android:textAppearance="?attr/textAppearanceLabelLarge"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tvAddress"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="@string/profile_adress_example"
-                    android:textAppearance="?attr/textAppearanceBodyMedium" />
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="12dp" />
-
-                <!-- Gêneros literários favoritos -->
-                <TextView
-                    android:id="@+id/labelFavoriteGenres"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/profile_fav_genres"
-                    android:textAppearance="?attr/textAppearanceLabelLarge"
-                    android:textStyle="bold" />
-
-                <!-- Lista variável: você pode popular via adapter (ex.: ChipGroup) -->
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/chipGroupFavoriteGenres"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    app:chipSpacingHorizontal="8dp"
-                    app:chipSpacingVertical="8dp"
-                    app:singleLine="false" />
-
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-</androidx.core.widget.NestedScrollView>
+</androidx.constraintlayout.widget.ConstraintLayout>

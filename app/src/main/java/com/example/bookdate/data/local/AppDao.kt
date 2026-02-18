@@ -27,3 +27,19 @@ interface BookDao {
     @Query("SELECT EXISTS(SELECT 1 FROM favorite_books WHERE id = :bookId)")
     suspend fun isFavorite(bookId: String): Boolean
 }
+
+@Dao
+interface MatchDao {
+    @Query("SELECT * FROM matched_users")
+    fun getAllMatches(): LiveData<List<MatchedUser>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun saveMatch(match: MatchedUser)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveSwipedUser(swipedUser: SwipedUser)
+
+    // Retorna apenas uma lista simples com os IDs de quem já passamos
+    @Query("SELECT id FROM swiped_users")
+    suspend fun getAllSwipedUserIds(): List<String>
+}

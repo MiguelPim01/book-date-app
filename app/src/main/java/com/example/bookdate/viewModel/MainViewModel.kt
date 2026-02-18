@@ -7,6 +7,8 @@ import com.google.firebase.auth.FirebaseAuth
 class MainViewModel(application: Application) : AndroidViewModel(application = application) {
     private val auth = FirebaseAuth.getInstance()
 
+    val swipedUserIds = mutableSetOf<String>()
+
     fun logout() {
         auth.signOut()
     }

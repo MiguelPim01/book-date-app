@@ -93,4 +93,10 @@ dependencies {
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
     implementation("com.google.android.gms:play-services-auth:21.2.0")
+
+    // Biblioteca de Swipe (estilo Tinder)
+    implementation("com.github.yuyakaido:CardStackView:v2.3.4")
+    // Biblioteca Lottie para a animação do Match
+    implementation("com.airbnb.android:lottie:6.4.0")
+
 }

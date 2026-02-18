@@ -5,15 +5,18 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.example.bookdate.databinding.BookItemBinding
-import com.example.bookdate.data.local.FavoriteBook
 import com.bumptech.glide.Glide
 import com.example.bookdate.R
+import com.example.bookdate.data.local.FavoriteBook
+import com.example.bookdate.databinding.ItemFavoriteBookBinding // Binding do seu novo layout
 
-class FavoriteBookAdapter : ListAdapter<FavoriteBook, FavoriteBookAdapter.FavViewHolder>(DiffCallback()) {
+class FavoriteBookAdapter(
+    private val onRemoveClick: (FavoriteBook) -> Unit
+) : ListAdapter<FavoriteBook, FavoriteBookAdapter.FavViewHolder>(DiffCallback()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): FavViewHolder {
-        val binding = BookItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        // Infla o layout item_favorite_book.xml
+        val binding = ItemFavoriteBookBinding.inflate(LayoutInflater.from(parent.context), parent, false)
         return FavViewHolder(binding)
     }
 
@@ -21,17 +24,21 @@ class FavoriteBookAdapter : ListAdapter<FavoriteBook, FavoriteBookAdapter.FavVie
         holder.bind(getItem(position))
     }
 
-    class FavViewHolder(private val binding: BookItemBinding) : RecyclerView.ViewHolder(binding.root) {
+    inner class FavViewHolder(private val binding: ItemFavoriteBookBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(book: FavoriteBook) {
-            binding.bookItemTitle.text = book.title
-
-            // Aqui usamos o campo de ANO para mostrar o GÊNERO, conforme pedido
-            binding.bookItemYear.text = book.genres
+            // Ajuste estes IDs conforme o seu item_favorite_book.xml
+            binding.favItemTitle.text = book.title
+            binding.favItemGenre.text = book.genres
 
             Glide.with(binding.root)
                 .load(book.thumbnail)
                 .placeholder(R.drawable.book_placeholder)
-                .into(binding.bookItemCover)
+                .into(binding.favItemCover)
+
+            // Botão de Coração na lista de favoritos (sempre remover)
+            binding.btnRemoveFav.setOnClickListener {
+                onRemoveClick(book)
+            }
         }
     }
 

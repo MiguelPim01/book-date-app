@@ -2,6 +2,7 @@ package com.example.bookdate.ui.fragments
 
 import android.os.Bundle
 import android.view.View
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -14,10 +15,13 @@ class UserBooksFragment : Fragment(R.layout.fragment_user_books) {
 
     private var _binding: FragmentUserBooksBinding? = null
     private val binding get() = _binding!!
-
-    // Compartilha o mesmo ViewModel que gerencia o Room
     private val viewModel: BookViewModel by viewModels()
-    private val adapter = FavoriteBookAdapter()
+
+    // Inicializa o Adapter passando a ação de deletar
+    private val adapter = FavoriteBookAdapter { bookToDelete ->
+        viewModel.deleteFavorite(bookToDelete)
+        Toast.makeText(context, "Livro removido.", Toast.LENGTH_SHORT).show()
+    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -27,7 +31,7 @@ class UserBooksFragment : Fragment(R.layout.fragment_user_books) {
 
         viewModel.favoriteBooks.observe(viewLifecycleOwner) { favorites ->
             adapter.submitList(favorites)
-            // Lógica para mostrar "Lista Vazia" se necessário
+            // Lógica visual se lista vazia (opcional)
             if (favorites.isEmpty()) {
                 // binding.tvEmptyMessage.visibility = View.VISIBLE
             }

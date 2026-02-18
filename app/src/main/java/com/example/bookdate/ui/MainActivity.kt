@@ -96,21 +96,34 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
 
         // 4. SINCRONIZAÇÃO VISUAL (Mantém ícones corretos)
         navController.addOnDestinationChangedListener { _, destination, _ ->
-            val isBottomNavItem = destination.id in setOf(
+            val showBottomNav = destination.id in setOf(
+                R.id.findMatchesFragment,
+                R.id.userMatchesFragment,
+                R.id.userBooksFragment,
+                R.id.bookListFragment2,    // Bestsellers (Gaveta)
+                R.id.profileFragment2,     // Perfil (Gaveta)
+                R.id.bookDetailsFragment   // Detalhes do Livro
+            )
+
+            // Controla a visibilidade
+            binding.bottomNavMenu.visibility = if (showBottomNav) View.VISIBLE else View.GONE
+
+            // Lógica de desmarcar itens (mantém igual)
+            val isMainTab = destination.id in setOf(
                 R.id.findMatchesFragment,
                 R.id.userMatchesFragment,
                 R.id.userBooksFragment
             )
 
-            if (!isBottomNavItem) {
-                // Se foi pra gaveta, desmarca o menu de baixo visualmente
+            if (!isMainTab) {
+                // Se não for uma das 3 abas principais, desmarca visualmente a seleção
                 binding.bottomNavMenu.menu.setGroupCheckable(0, true, false)
                 for (i in 0 until binding.bottomNavMenu.menu.size()) {
                     binding.bottomNavMenu.menu.getItem(i).isChecked = false
                 }
                 binding.bottomNavMenu.menu.setGroupCheckable(0, true, true)
             } else {
-                // Se voltou pro menu, remarca o item certo
+                // Se voltou para uma aba principal, remarca o ícone correto
                 val menu = binding.bottomNavMenu.menu
                 menu.findItem(destination.id)?.isChecked = true
             }

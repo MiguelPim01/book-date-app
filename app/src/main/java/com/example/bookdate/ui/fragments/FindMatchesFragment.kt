@@ -22,6 +22,8 @@ import com.yuyakaido.android.cardstackview.SwipeAnimationSetting
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 
 class FindMatchesFragment : Fragment(R.layout.fragment_find_matches), CardStackListener {
 
@@ -256,28 +258,30 @@ class FindMatchesFragment : Fragment(R.layout.fragment_find_matches), CardStackL
     override fun onCardSwiped(direction: Direction?) {
         val position = manager.topPosition - 1
 
-        // Verificamos se a posição é válida e pegamos o usuário
         if (position in mockMatches.indices) {
             val matchUser = mockMatches[position]
-
             val safeContext = requireContext().applicationContext
+            val uid = FirebaseAuth.getInstance().currentUser?.uid
+
             lifecycleScope.launch(Dispatchers.IO) {
                 val db = com.example.bookdate.data.local.AppDatabase.getDatabase(safeContext)
+
+                // Guarda localmente
                 db.matchDao().saveSwipedUser(com.example.bookdate.data.local.SwipedUser(matchUser.id))
+
+                // Guarda na Nuvem (Swipe)
+                if (uid != null) {
+                    val swipeMap = hashMapOf("timestamp" to System.currentTimeMillis())
+                    FirebaseFirestore.getInstance().collection("users").document(uid)
+                        .collection("swipes").document(matchUser.id).set(swipeMap)
+                }
             }
 
-            // Fazemos a lógica que só acontece se for Like (Direita)
             if (direction == Direction.Right) {
-
-                // --- SIMULAÇÃO DE BANCO DE DADOS ---
-                // Vamos fingir que os IDs "2" (Pedro) e "4" (Lucas) já tinham curtido o seu perfil antes.
                 val usersWhoAlreadyLikedMe = listOf("2", "4")
-
                 if (usersWhoAlreadyLikedMe.contains(matchUser.id)) {
-                    // DEU MATCH! A outra pessoa já tinha te curtido!
                     showMatchDialog(matchUser)
                 } else {
-                    // Foi só um like normal. A outra pessoa ainda não te viu.
                     Toast.makeText(requireContext(), "Like enviado para ${matchUser.name}", Toast.LENGTH_SHORT).show()
                 }
             }
@@ -301,6 +305,7 @@ class FindMatchesFragment : Fragment(R.layout.fragment_find_matches), CardStackL
         tvMessage.text = "Você e ${matchedUser.name} curtem gêneros parecidos e se curtiram!"
 
         val safeContext = requireContext().applicationContext
+        val uid = FirebaseAuth.getInstance().currentUser?.uid
 
         lifecycleScope.launch(Dispatchers.IO) {
             val db = AppDatabase.getDatabase(safeContext)
@@ -310,7 +315,20 @@ class FindMatchesFragment : Fragment(R.layout.fragment_find_matches), CardStackL
                 age = matchedUser.age,
                 genres = matchedUser.genres
             )
+
+            // Guarda localmente
             db.matchDao().saveMatch(newMatch)
+
+            // Guarda na Nuvem (Match)
+            if (uid != null) {
+                val matchMap = hashMapOf(
+                    "name" to matchedUser.name,
+                    "age" to matchedUser.age,
+                    "genres" to matchedUser.genres
+                )
+                FirebaseFirestore.getInstance().collection("users").document(uid)
+                    .collection("matches").document(matchedUser.id).set(matchMap)
+            }
         }
 
         btnKeepSwiping.setOnClickListener {

@@ -10,6 +10,9 @@ import com.example.bookdate.data.local.FavoriteBook
 import com.example.bookdate.model.BookItem
 import com.example.bookdate.model.GoogleBooksResponse
 import com.example.bookdate.network.GoogleBooksService
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import retrofit2.Call
 import retrofit2.Callback
@@ -38,29 +41,6 @@ class BookViewModel(application: Application) : AndroidViewModel(application) {
     private var isLoading = false
     private var reachedEnd = false
     private val apiKey = com.example.bookdate.BuildConfig.GOOGLE_BOOKS_API_KEY
-
-    // Função de Busca na API
-//    fun searchBooks(query: String) {
-//        val apiKey = com.example.bookdate.BuildConfig.GOOGLE_BOOKS_API_KEY
-//
-//        // Adicionamos startIndex = 0 para compatibilidade se você implementou paginação
-//        bookService.searchBooks(query, 20, 0, apiKey).enqueue(object : Callback<GoogleBooksResponse> {
-//            override fun onResponse(
-//                call: Call<GoogleBooksResponse>,
-//                response: Response<GoogleBooksResponse>
-//            ) {
-//                if (response.isSuccessful) {
-//                    _searchResults.value = response.body()?.items ?: emptyList()
-//                } else {
-//                    _error.value = "Erro na API: ${response.code()}"
-//                }
-//            }
-//
-//            override fun onFailure(call: Call<GoogleBooksResponse>, t: Throwable) {
-//                _error.value = "Falha na conexão: ${t.message}"
-//            }
-//        })
-//    }
 
     fun searchBooks(query: String) {
         currentQuery = query
@@ -119,8 +99,35 @@ class BookViewModel(application: Application) : AndroidViewModel(application) {
 
     // --- FUNÇÕES DOS FAVORITOS ---
 
+    private val firestore = FirebaseFirestore.getInstance()
+    private val auth = FirebaseAuth.getInstance()
+
+    // 1. Função para transferir os favoritos da nuvem para o Room
+    fun fetchFavoritesFromCloud() {
+        val uid = auth.currentUser?.uid ?: return
+
+        firestore.collection("users").document(uid).collection("favorites").get()
+            .addOnSuccessListener { snapshot ->
+                viewModelScope.launch(Dispatchers.IO) {
+                    for (document in snapshot.documents) {
+                        val book = FavoriteBook(
+                            id = document.id,
+                            title = document.getString("title") ?: "",
+                            author = document.getString("author") ?: "",
+                            genres = document.getString("genres") ?: "",
+                            thumbnail = document.getString("thumbnail")
+                        )
+                        bookDao.saveBook(book)
+                    }
+                }
+            }
+    }
+
+    // 2. Salvar no Room e no Firestore
     fun saveToFavorites(bookItem: BookItem) {
-        viewModelScope.launch {
+        val uid = auth.currentUser?.uid
+
+        viewModelScope.launch(Dispatchers.IO) {
             val info = bookItem.volumeInfo
             val genres = info.categories?.joinToString(" • ") ?: "Geral"
             val thumbnail = info.imageLinks?.thumbnail?.replace("http://", "https://")
@@ -132,25 +139,50 @@ class BookViewModel(application: Application) : AndroidViewModel(application) {
                 genres = genres,
                 thumbnail = thumbnail
             )
+
+            // Salvar localmente
             bookDao.saveBook(favorite)
+
+            // Salvar na nuvem
+            if (uid != null) {
+                val favMap = hashMapOf(
+                    "title" to favorite.title,
+                    "author" to favorite.author,
+                    "genres" to favorite.genres,
+                    "thumbnail" to favorite.thumbnail
+                )
+                firestore.collection("users").document(uid)
+                    .collection("favorites").document(favorite.id).set(favMap)
+            }
         }
     }
 
-    // Função para remover recebendo o objeto do banco
+    // 3. Remover do Room e do Firestore (por objeto)
     fun deleteFavorite(book: FavoriteBook) {
-        viewModelScope.launch {
+        val uid = auth.currentUser?.uid
+
+        viewModelScope.launch(Dispatchers.IO) {
             bookDao.deleteBook(book)
         }
+
+        if (uid != null) {
+            firestore.collection("users").document(uid)
+                .collection("favorites").document(book.id).delete()
+        }
     }
 
-    // Função auxiliar para remover apenas pelo ID (usado na tela de detalhes)
+    // 4. Remover do Room e do Firestore (por ID)
     fun removeFavoriteById(bookId: String) {
-        viewModelScope.launch {
-            // Gambiarra técnica: O Room só precisa do ID na PrimaryKey para deletar se usarmos @Delete com um objeto fake
-            // Ou, o jeito mais limpo: criamos uma query no DAO.
-            // Mas para facilitar sem mexer no DAO agora, vamos buscar da lista atual na memória:
+        val uid = auth.currentUser?.uid
+
+        viewModelScope.launch(Dispatchers.IO) {
             val bookToDelete = favoriteBooks.value?.find { it.id == bookId }
             bookToDelete?.let { bookDao.deleteBook(it) }
+        }
+
+        if (uid != null) {
+            firestore.collection("users").document(uid)
+                .collection("favorites").document(bookId).delete()
         }
     }
 }

@@ -13,12 +13,18 @@ import androidx.navigation.ui.setupWithNavController
 import com.example.bookdate.R
 import com.example.bookdate.databinding.ActivityMainBinding
 import com.example.bookdate.viewModel.MainViewModel
+import com.example.bookdate.viewModel.BookViewModel
+import com.example.bookdate.viewModel.ProfileViewModel
+import com.example.bookdate.viewModel.UserMatchesViewModel
 
 class MainActivity : AppCompatActivity(), View.OnClickListener {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var mainVM: MainViewModel
     private lateinit var navController: NavController
+    private lateinit var profileViewModel: ProfileViewModel
+    private lateinit var bookViewModel: BookViewModel
+    private lateinit var userMatchesViewModel: UserMatchesViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -26,6 +32,14 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
         setContentView(binding.root)
 
         mainVM = ViewModelProvider(this).get(MainViewModel::class.java)
+        profileViewModel = ViewModelProvider(this).get(ProfileViewModel::class.java)
+        bookViewModel = ViewModelProvider(this).get(BookViewModel::class.java)
+        userMatchesViewModel = ViewModelProvider(this).get(UserMatchesViewModel::class.java)
+
+        // Chamando as funções para baixar os dados da nuvem
+        profileViewModel.fetchProfileFromCloud()
+        bookViewModel.fetchFavoritesFromCloud()
+        userMatchesViewModel.fetchMatchesAndSwipesFromCloud()
 
         // Configuração do Menu da Toolbar (Logout)
         binding.toolbar.inflateMenu(R.menu.menu_toolbar)

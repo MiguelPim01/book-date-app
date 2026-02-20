@@ -22,6 +22,7 @@ import com.example.bookdate.viewModel.ProfileViewModel
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import com.google.firebase.auth.FirebaseAuth
 
 class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
@@ -55,6 +56,9 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentProfileBinding.bind(view)
+
+        val currentUserEmail = FirebaseAuth.getInstance().currentUser?.email
+        binding.etProfileEmail.setText(currentUserEmail)
 
         setupSpinners()
         setupObservers()

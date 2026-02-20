@@ -32,32 +32,89 @@ class BookViewModel(application: Application) : AndroidViewModel(application) {
     // Lista de favoritos observável pela UI
     val favoriteBooks: LiveData<List<FavoriteBook>> = bookDao.getAllFavorites()
 
+    private var currentQuery: String? = null
+    private var startIndex = 0
+    private val pageSize = 20
+    private var isLoading = false
+    private var reachedEnd = false
+    private val apiKey = com.example.bookdate.BuildConfig.GOOGLE_BOOKS_API_KEY
+
     // Função de Busca na API
+//    fun searchBooks(query: String) {
+//        val apiKey = com.example.bookdate.BuildConfig.GOOGLE_BOOKS_API_KEY
+//
+//        // Adicionamos startIndex = 0 para compatibilidade se você implementou paginação
+//        bookService.searchBooks(query, 20, 0, apiKey).enqueue(object : Callback<GoogleBooksResponse> {
+//            override fun onResponse(
+//                call: Call<GoogleBooksResponse>,
+//                response: Response<GoogleBooksResponse>
+//            ) {
+//                if (response.isSuccessful) {
+//                    _searchResults.value = response.body()?.items ?: emptyList()
+//                } else {
+//                    _error.value = "Erro na API: ${response.code()}"
+//                }
+//            }
+//
+//            override fun onFailure(call: Call<GoogleBooksResponse>, t: Throwable) {
+//                _error.value = "Falha na conexão: ${t.message}"
+//            }
+//        })
+//    }
+
     fun searchBooks(query: String) {
-        val apiKey = com.example.bookdate.BuildConfig.GOOGLE_BOOKS_API_KEY
-
-        // Adicionamos startIndex = 0 para compatibilidade se você implementou paginação
-        bookService.searchBooks(query, 20, 0, apiKey).enqueue(object : Callback<GoogleBooksResponse> {
-            override fun onResponse(
-                call: Call<GoogleBooksResponse>,
-                response: Response<GoogleBooksResponse>
-            ) {
-                if (response.isSuccessful) {
-                    _searchResults.value = response.body()?.items ?: emptyList()
-                } else {
-                    _error.value = "Erro na API: ${response.code()}"
-                }
-            }
-
-            override fun onFailure(call: Call<GoogleBooksResponse>, t: Throwable) {
-                _error.value = "Falha na conexão: ${t.message}"
-            }
-        })
+        currentQuery = query
+        startIndex = 0
+        reachedEnd = false
+        fetchPage(reset = true)
     }
 
-    // Função de Paginação (Caso tenha implementado no Fragment)
     fun loadNextPage() {
-        // Implementação simplificada ou placeholder se ainda não tiver a lógica completa de paginação
+        val q = currentQuery ?: return
+        if (isLoading || reachedEnd) return
+
+        startIndex += pageSize
+        fetchPage(reset = false)
+    }
+
+    private fun fetchPage(reset: Boolean) {
+        val q = currentQuery ?: return
+        if (isLoading) return
+        isLoading = true
+
+        bookService.searchBooks(q, pageSize, startIndex, apiKey)
+            .enqueue(object : Callback<GoogleBooksResponse> {
+                override fun onResponse(
+                    call: Call<GoogleBooksResponse>,
+                    response: Response<GoogleBooksResponse>
+                ) {
+                    isLoading = false
+
+                    if (!response.isSuccessful) {
+                        _error.value = "Erro na API: ${response.code()}"
+                        return
+                    }
+
+                    val newItems = response.body()?.items.orEmpty()
+
+                    // Se veio vazio, acabou
+                    if (newItems.isEmpty()) {
+                        reachedEnd = true
+                    }
+
+                    _searchResults.value = if (reset) {
+                        newItems
+                    } else {
+                        // IMPORTANTE: cria NOVA lista e evita duplicatas por id
+                        (_searchResults.value.orEmpty() + newItems).distinctBy { it.id }
+                    }
+                }
+
+                override fun onFailure(call: Call<GoogleBooksResponse>, t: Throwable) {
+                    isLoading = false
+                    _error.value = "Falha na conexão: ${t.message}"
+                }
+            })
     }
 
     // --- FUNÇÕES DOS FAVORITOS ---

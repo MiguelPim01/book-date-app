@@ -1,5 +1,6 @@
 package com.example.bookdate.ui.fragments
 
+import android.app.AlertDialog
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
@@ -19,8 +20,17 @@ class UserBooksFragment : Fragment(R.layout.fragment_user_books) {
 
     // Inicializa o Adapter passando a ação de deletar
     private val adapter = FavoriteBookAdapter { bookToDelete ->
-        viewModel.deleteFavorite(bookToDelete)
-        Toast.makeText(context, "Livro removido.", Toast.LENGTH_SHORT).show()
+        AlertDialog.Builder(context)
+            .setTitle("Remover livro favorito")
+            .setMessage("Tem certeza que deseja remover ${bookToDelete.title} dos favoritos?")
+            .setPositiveButton("Sim", { dialog, bt ->
+                viewModel.deleteFavorite(bookToDelete)
+            })
+            .setNegativeButton("Não", { dialog, bt ->
+
+            })
+            .create()
+            .show()
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -29,11 +39,19 @@ class UserBooksFragment : Fragment(R.layout.fragment_user_books) {
 
         setupRecyclerView()
 
+        setObserver()
+    }
+
+    fun setObserver() {
         viewModel.favoriteBooks.observe(viewLifecycleOwner) { favorites ->
-            adapter.submitList(favorites)
-            // Lógica visual se lista vazia (opcional)
             if (favorites.isEmpty()) {
-                // binding.tvEmptyMessage.visibility = View.VISIBLE
+                binding.tvEmptyBooks.visibility = View.VISIBLE
+                binding.rvUserBooks.visibility = View.GONE
+            }
+            else {
+                binding.tvEmptyBooks.visibility = View.GONE
+                binding.rvUserBooks.visibility = View.VISIBLE
+                adapter.submitList(favorites)
             }
         }
     }

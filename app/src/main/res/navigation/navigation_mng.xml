@@ -51,7 +51,7 @@
         android:id="@+id/profileFragment2"
         tools:layout="@layout/fragment_profile"
         android:name="com.example.bookdate.ui.fragments.ProfileFragment"
-        android:label="@string/profilefragment" >
+        android:label="@string/drawer_profile" >
         <action
             android:id="@+id/action_profileFragment2_to_bookListFragment2"
             app:destination="@id/bookListFragment2" />
@@ -79,7 +79,7 @@
         android:id="@+id/bookListFragment2"
         tools:layout="@layout/fragment_book_list"
         android:name="com.example.bookdate.ui.fragments.BookListFragment"
-        android:label="@string/booklistfragment" >
+        android:label="@string/drawer_books" >
         <action
             android:id="@+id/action_bookListFragment2_to_profileFragment2"
             app:destination="@id/profileFragment2" />

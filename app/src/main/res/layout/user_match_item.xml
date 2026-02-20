@@ -26,20 +26,22 @@
         app:layout_constraintBottom_toBottomOf="parent"
         tools:srcCompat="@drawable/profile_placeholder" />
 
-    <!-- Telefone (linha de cima) -->
-    <TextView
-        android:id="@+id/user_match_item_phone"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:textSize="14sp"
-        android:text="@string/user_match_item_phone"
-        app:layout_constraintStart_toEndOf="@id/user_match_item_photo"
-        app:layout_constraintTop_toTopOf="@id/user_match_item_photo"
+    <!-- Lixeira (canto direito) -->
+    <ImageButton
+        android:id="@+id/user_match_item_delete"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/app_name"
+        android:scaleType="centerInside"
+        android:src="@drawable/trash_bin_trash_svgrepo_com"
+        app:tint="@color/md_theme_onErrorContainer"
         app:layout_constraintEnd_toEndOf="parent"
-        tools:text="27 99999-9999" />
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        tools:ignore="ContentDescription" />
 
-    <!-- Nome (linha de baixo) -->
+    <!-- Nome (linha de cima) -->
     <TextView
         android:id="@+id/user_match_item_name"
         android:layout_width="0dp"
@@ -49,8 +51,20 @@
         android:textSize="14sp"
         android:text="@string/user_match_item_name_placeholder"
         app:layout_constraintStart_toEndOf="@id/user_match_item_photo"
+        app:layout_constraintTop_toTopOf="@id/user_match_item_photo"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Telefone (linha de baixo) -->
+    <TextView
+        android:id="@+id/user_match_item_phone"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:textSize="14sp"
+        android:text="@string/user_match_item_phone"
+        app:layout_constraintStart_toEndOf="@id/user_match_item_photo"
         app:layout_constraintTop_toBottomOf="@id/user_match_item_photo"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toBottomOf="@id/user_match_item_photo" />
+        app:layout_constraintBottom_toBottomOf="@id/user_match_item_photo"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

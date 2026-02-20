@@ -76,4 +76,41 @@
             app:tint="#4CAF50" />
     </LinearLayout>
 
+    <LinearLayout
+        android:id="@+id/layoutLockScreen"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:background="#FAFAFA"
+        android:elevation="10dp"
+        android:padding="32dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="100dp"
+            android:layout_height="100dp"
+            android:src="@drawable/ic_launcher_foreground"
+            app:tint="#E91E63"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Perfil Incompleto"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:textColor="#000000"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Finalize seu perfil e selecione ao menos 3 livros favoritos antes de começar a buscar."
+            android:textSize="16sp"
+            android:gravity="center"
+            android:textColor="#666666"/>
+    </LinearLayout>
+
 </androidx.constraintlayout.widget.ConstraintLayout>

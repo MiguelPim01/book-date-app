@@ -14,6 +14,7 @@ import com.example.bookdate.databinding.FragmentFindMatchesBinding
 import com.example.bookdate.model.PotentialMatch
 import com.example.bookdate.ui.adapter.SwipeAdapter
 import com.example.bookdate.viewModel.MainViewModel
+import com.example.bookdate.data.local.UserProfile
 import com.yuyakaido.android.cardstackview.CardStackLayoutManager
 import com.yuyakaido.android.cardstackview.CardStackListener
 import com.yuyakaido.android.cardstackview.Direction
@@ -48,6 +49,29 @@ class FindMatchesFragment : Fragment(R.layout.fragment_find_matches), CardStackL
         setupCardStackView()
         setupButtons()
         observeAndSortMatchesByAffinity()
+        verifyProfileAndBooks()
+    }
+
+    private fun verifyProfileAndBooks() {
+        val db = AppDatabase.getDatabase(requireContext())
+
+        // Observa o perfil e os livros simultaneamente
+        db.userDao().getUser().observe(viewLifecycleOwner) { user ->
+            db.bookDao().getAllFavorites().observe(viewLifecycleOwner) { books ->
+
+                val hasEnoughBooks = books.size >= 3
+                val hasCompleteProfile = isProfileComplete(user)
+
+                if (hasCompleteProfile && hasEnoughBooks) {
+                    // Libera o uso
+                    binding.layoutLockScreen.visibility = View.GONE
+                    observeAndSortMatchesByAffinity() // Sua função existente
+                } else {
+                    // Bloqueia o uso
+                    binding.layoutLockScreen.visibility = View.VISIBLE
+                }
+            }
+        }
     }
 
     // Gerando os usuários fictícios
@@ -126,11 +150,42 @@ class FindMatchesFragment : Fragment(R.layout.fragment_find_matches), CardStackL
         }
     }
 
+    private fun isProfileComplete(user: UserProfile?): Boolean {
+        if (user == null) return false
+        return !user.name.isNullOrBlank() &&
+                !user.bio.isNullOrBlank() &&
+                !user.photoUri.isNullOrBlank() &&
+                !user.gender.isNullOrBlank() &&
+                !user.sexualPreference.isNullOrBlank() &&
+                !user.cep.isNullOrBlank()
+    }
+
     private fun observeAndSortMatchesByAffinity() {
         val safeContext = requireContext().applicationContext
         val db = com.example.bookdate.data.local.AppDatabase.getDatabase(safeContext)
 
-        db.bookDao().getAllFavorites().observe(viewLifecycleOwner) { favoriteBooks ->
+        // Observa primeiro o perfil do usuário
+        db.userDao().getUser().observe(viewLifecycleOwner) { user ->
+            val profileComplete = isProfileComplete(user)
+
+            // Observa a lista de livros favoritos
+            db.bookDao().getAllFavorites().observe(viewLifecycleOwner) { favoriteBooks ->
+                val hasEnoughBooks = favoriteBooks.size >= 3
+
+                // VERIFICAÇÃO DO BLOQUEIO
+                if (!profileComplete || !hasEnoughBooks) {
+                    binding.layoutLockScreen.visibility = View.VISIBLE
+                    binding.cardStackView.visibility = View.GONE
+                    binding.btnAccept.visibility = View.GONE
+                    binding.btnReject.visibility = View.GONE
+                    return@observe // Para a execução aqui
+                }
+
+                // SE PASSOU, LIBERA A TELA
+                binding.layoutLockScreen.visibility = View.GONE
+                binding.cardStackView.visibility = View.VISIBLE
+                binding.btnAccept.visibility = View.VISIBLE
+                binding.btnReject.visibility = View.VISIBLE
 
             // Abre uma thread paralela para consultar a lista negra no banco de dados
             lifecycleScope.launch(Dispatchers.IO) {
@@ -189,6 +244,8 @@ class FindMatchesFragment : Fragment(R.layout.fragment_find_matches), CardStackL
                     // Entrega a lista final para o Adapter
                     adapter = SwipeAdapter(mockMatches)
                     binding.cardStackView.adapter = adapter
+
+                    }
                 }
             }
         }

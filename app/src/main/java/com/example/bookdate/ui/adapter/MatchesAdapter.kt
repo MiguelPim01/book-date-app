@@ -6,12 +6,11 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import com.example.bookdate.R
 import com.example.bookdate.data.local.MatchedUser
 
-class MatchesAdapter(
-    private var matches: List<MatchedUser> = emptyList()
-) : RecyclerView.Adapter<MatchesAdapter.MatchViewHolder>() {
+class MatchesAdapter(private var matches: List<MatchedUser> = emptyList()) : RecyclerView.Adapter<MatchesAdapter.MatchViewHolder>() {
 
     class MatchViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val photo: ImageView = view.findViewById(R.id.user_match_item_photo)
@@ -30,7 +29,15 @@ class MatchesAdapter(
 
         holder.name.text = "${match.name}, ${match.age}"
         holder.phone.text = match.phone
-        // A foto fica com o placeholder padrão por enquanto
+
+        val imageUrl = ""
+
+        Glide.with(holder.itemView)
+            .load(imageUrl)
+            .placeholder(R.drawable.profile_placeholder)
+            .error(R.drawable.profile_placeholder)
+            .circleCrop()
+            .into(holder.photo)
     }
 
     override fun getItemCount(): Int = matches.size

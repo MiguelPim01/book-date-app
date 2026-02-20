@@ -42,4 +42,7 @@ interface MatchDao {
     // Retorna apenas uma lista simples com os IDs de quem já passamos
     @Query("SELECT id FROM swiped_users")
     suspend fun getAllSwipedUserIds(): List<String>
+
+    @Delete
+    suspend fun deleteMatch(match: MatchedUser)
 }

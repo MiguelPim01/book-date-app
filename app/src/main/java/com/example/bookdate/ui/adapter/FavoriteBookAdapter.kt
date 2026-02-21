@@ -11,7 +11,8 @@ import com.example.bookdate.data.local.FavoriteBook
 import com.example.bookdate.databinding.ItemFavoriteBookBinding // Binding do seu novo layout
 
 class FavoriteBookAdapter(
-    private val onRemoveClick: (FavoriteBook) -> Unit
+    private val onRemoveClick: (FavoriteBook) -> Unit,
+    private val onItemClick: (FavoriteBook) -> Unit
 ) : ListAdapter<FavoriteBook, FavoriteBookAdapter.FavViewHolder>(DiffCallback()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): FavViewHolder {
@@ -38,6 +39,10 @@ class FavoriteBookAdapter(
             // Botão de Coração na lista de favoritos (sempre remover)
             binding.btnRemoveFav.setOnClickListener {
                 onRemoveClick(book)
+            }
+
+            binding.root.setOnClickListener {
+                onItemClick(book)
             }
         }
     }

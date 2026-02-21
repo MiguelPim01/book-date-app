@@ -39,11 +39,11 @@ class BookDetailsFragment : Fragment(R.layout.fragment_book_details) {
         val info = book.volumeInfo
 
         binding.tvDetailTitle.text = info.title
-        binding.tvDetailAuthor.text = info.authors?.joinToString(", ") ?: "Autor desconhecido"
-        binding.tvDetailDescription.text = info.description ?: "Sem descrição disponível."
+        binding.tvDetailAuthor.text = info.authors?.joinToString(", ") ?: getString(R.string.autor_desconhecido)
+        binding.tvDetailDescription.text = info.description ?: getString(R.string.sem_descri_o_dispon_vel)
 
         // Exibe categorias/gênero
-        binding.tvDetailGenre.text = info.categories?.joinToString(" • ") ?: "Geral"
+        binding.tvDetailGenre.text = info.categories?.joinToString(" • ") ?: getString(R.string.geral)
 
         val imageUrl = info.imageLinks?.thumbnail?.replace("http://", "https://")
         Glide.with(this)
@@ -63,8 +63,6 @@ class BookDetailsFragment : Fragment(R.layout.fragment_book_details) {
 
     private fun updateFavoriteIcon(isFav: Boolean) {
         if (isFav) {
-            // ESTADO: FAVORITADO ❤️
-            // Usa o coração preenchido que você criou
             binding.btnFavorite.setImageResource(R.drawable.ic_heart_filled)
             // Tinge de vermelho
             binding.btnFavorite.setColorFilter(Color.parseColor("#E91E63"))
@@ -86,11 +84,13 @@ class BookDetailsFragment : Fragment(R.layout.fragment_book_details) {
             if (isFavorite) {
                 // Se já era favorito, clica para REMOVER
                 viewModel.removeFavoriteById(book.id)
-                Toast.makeText(context, "Removido dos favoritos.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context,
+                    getString(R.string.removido_dos_favoritos), Toast.LENGTH_SHORT).show()
             } else {
                 // Se não era, clica para ADICIONAR
                 viewModel.saveToFavorites(book)
-                Toast.makeText(context, "Adicionado aos Favoritos ❤️", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context,
+                    getString(R.string.adicionado_aos_favoritos), Toast.LENGTH_SHORT).show()
             }
             // A mudança visual acontece automaticamente graças ao Observer no setupObservers
         }

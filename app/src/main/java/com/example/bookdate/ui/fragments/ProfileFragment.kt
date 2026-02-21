@@ -123,7 +123,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
             // Após salvar, trava a tela de novo
             toggleEditMode(false)
-            Toast.makeText(context, "Perfil salvo com sucesso!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, getString(R.string.perfil_salvo_com_sucesso), Toast.LENGTH_SHORT).show()
         }
 
         // Buscar CEP
@@ -132,7 +132,8 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
             if (cep.length == 8) {
                 buscarCep(cep)
             } else {
-                Toast.makeText(context, "Digite um CEP válido com 8 dígitos.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context,
+                    getString(R.string.digite_um_cep_v_lido_com_8_d_gitos), Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -141,8 +142,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
             val gender = binding.spinnerGender.selectedItem.toString()
             val pref = binding.spinnerPreference.selectedItem.toString()
 
-            if (gender == "Selecione seu gênero..." || pref == "Tenho interesse em...") {
-                Toast.makeText(context, "Por favor, selecione Gênero e Preferência.", Toast.LENGTH_SHORT).show()
+            if (gender == getString(R.string.selecione_seu_g_nero) || pref == getString(R.string.tenho_interesse_em)) {
                 return@setOnClickListener
             }
 
@@ -157,7 +157,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
                 address = binding.etAddress.text.toString().trim()
             )
             viewModel.saveProfile(newUser) // Reutiliza a função q vc já tem no ViewModel
-            Toast.makeText(context, "Perfil salvo com sucesso!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, getString(R.string.perfil_salvo_com_sucesso), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -186,9 +186,10 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
     // Pop-up para escolher Câmera ou Galeria
     private fun showImageSourceDialog() {
-        val options = arrayOf("Tirar Foto", "Escolher da Galeria")
+        val options = arrayOf(getString(R.string.tirar_foto),
+            getString(R.string.escolher_da_galeria))
         AlertDialog.Builder(requireContext())
-            .setTitle("Foto de Perfil")
+            .setTitle(getString(R.string.foto_de_perfil))
             .setItems(options) { dialog, which ->
                 when (which) {
                     0 -> takePicturePreview.launch(null) // Abre a Câmera
@@ -219,13 +220,15 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
                     val addressStr = "${body.logradouro}, ${body.bairro} - ${body.localidade}/${body.uf}"
                     binding.etAddress.setText(addressStr)
                 } else {
-                    Toast.makeText(context, "CEP não encontrado.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context,
+                        getString(R.string.cep_n_o_encontrado), Toast.LENGTH_SHORT).show()
                     binding.etAddress.setText("")
                 }
             }
             override fun onFailure(call: Call<ViaCepResponse>, t: Throwable) {
                 binding.btnSearchCep.isEnabled = true
-                Toast.makeText(context, "Erro na conexão. Tente novamente.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context,
+                    getString(R.string.erro_na_conex_o_tente_novamente), Toast.LENGTH_SHORT).show()
             }
         })
     }

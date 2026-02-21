@@ -134,7 +134,8 @@ class BookListFragment : Fragment(R.layout.fragment_book_list) {
             binding.progressBar.visibility = View.GONE
             adapter.submitList(books)
             if (books.isEmpty()) {
-                Toast.makeText(context, "Nenhum livro encontrado.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context,
+                    getString(R.string.nenhum_livro_encontrado), Toast.LENGTH_SHORT).show()
             }
         }
 

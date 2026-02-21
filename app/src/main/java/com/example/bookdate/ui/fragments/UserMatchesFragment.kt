@@ -38,12 +38,16 @@ class UserMatchesFragment : Fragment(R.layout.fragment_user_matches) {
         val listener = object : OnMatchListener {
             override fun onClick(match: MatchedUser) {
                 AlertDialog.Builder(context)
-                    .setTitle("Remover match")
-                    .setMessage("Tem certeza que deseja remover ${match.name} dos seus matches?")
-                    .setPositiveButton("Sim", { dialog, bt ->
+                    .setTitle(getString(R.string.remover_match))
+                    .setMessage(
+                        getString(
+                            R.string.tem_certeza_que_deseja_remover_dos_seus_matches,
+                            match.name
+                        ))
+                    .setPositiveButton(getString(R.string.sim), { dialog, bt ->
                         userMatchesVM.deleteMatch(match)
                     })
-                    .setNegativeButton("Não", { dialog, bt ->
+                    .setNegativeButton(getString(R.string.n_o), { dialog, bt ->
 
                     })
                     .create()

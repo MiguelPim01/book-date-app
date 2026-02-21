@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.viewModelScope
+import com.example.bookdate.R
 import com.example.bookdate.data.local.AppDatabase
 import com.example.bookdate.data.local.UserProfile
 import com.google.firebase.auth.FirebaseAuth
@@ -73,10 +74,11 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
             firestore.collection("users").document(uid)
                 .set(userMap)
                 .addOnSuccessListener {
-                    Log.d("Firestore", "Perfil salvo na nuvem com sucesso!")
+                    Log.d("Firestore",
+                        getApplication<Application>().getString(R.string.perfil_salvo_na_nuvem_com_sucesso))
                 }
                 .addOnFailureListener { e ->
-                    Log.e("Firestore", "Erro ao salvar na nuvem", e)
+                    Log.e("Firestore", getApplication<Application>().getString(R.string.erro_ao_salvar_na_nuvem), e)
                 }
         }
     }

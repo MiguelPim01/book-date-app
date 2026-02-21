@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.example.bookdate.R
 import com.example.bookdate.data.local.AppDatabase
 import com.example.bookdate.data.local.FavoriteBook
 import com.example.bookdate.model.BookItem
@@ -71,7 +72,7 @@ class BookViewModel(application: Application) : AndroidViewModel(application) {
                     isLoading = false
 
                     if (!response.isSuccessful) {
-                        _error.value = "Erro na API: ${response.code()}"
+                        _error.value = getApplication<Application>().getString(R.string.erro_na_api, response.code())
                         return
                     }
 
@@ -92,7 +93,7 @@ class BookViewModel(application: Application) : AndroidViewModel(application) {
 
                 override fun onFailure(call: Call<GoogleBooksResponse>, t: Throwable) {
                     isLoading = false
-                    _error.value = "Falha na conexão: ${t.message}"
+                    _error.value = getApplication<Application>().getString(R.string.falha_na_conex_o, t.message)
                 }
             })
     }
@@ -115,7 +116,8 @@ class BookViewModel(application: Application) : AndroidViewModel(application) {
                             title = document.getString("title") ?: "",
                             author = document.getString("author") ?: "",
                             genres = document.getString("genres") ?: "",
-                            thumbnail = document.getString("thumbnail")
+                            thumbnail = document.getString("thumbnail") ?: "",
+                            description = document.getString("description") ?: ""
                         )
                         bookDao.saveBook(book)
                     }
@@ -129,15 +131,16 @@ class BookViewModel(application: Application) : AndroidViewModel(application) {
 
         viewModelScope.launch(Dispatchers.IO) {
             val info = bookItem.volumeInfo
-            val genres = info.categories?.joinToString(" • ") ?: "Geral"
+            val genres = info.categories?.joinToString(" • ") ?: getApplication<Application>().getString(R.string.geral)
             val thumbnail = info.imageLinks?.thumbnail?.replace("http://", "https://")
 
             val favorite = FavoriteBook(
                 id = bookItem.id,
                 title = info.title,
-                author = info.authors?.joinToString(", ") ?: "Desconhecido",
+                author = info.authors?.joinToString(", ") ?: getApplication<Application>().getString(R.string.desconhecido),
                 genres = genres,
-                thumbnail = thumbnail
+                thumbnail = thumbnail,
+                description = info.description ?: getApplication<Application>().getString(R.string.sem_descri_o_dispon_vel)
             )
 
             // Salvar localmente
@@ -149,7 +152,8 @@ class BookViewModel(application: Application) : AndroidViewModel(application) {
                     "title" to favorite.title,
                     "author" to favorite.author,
                     "genres" to favorite.genres,
-                    "thumbnail" to favorite.thumbnail
+                    "thumbnail" to favorite.thumbnail,
+                    "description" to favorite.description
                 )
                 firestore.collection("users").document(uid)
                     .collection("favorites").document(favorite.id).set(favMap)

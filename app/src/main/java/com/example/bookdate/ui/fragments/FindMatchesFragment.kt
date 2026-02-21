@@ -282,7 +282,8 @@ class FindMatchesFragment : Fragment(R.layout.fragment_find_matches), CardStackL
                 if (usersWhoAlreadyLikedMe.contains(matchUser.id)) {
                     showMatchDialog(matchUser)
                 } else {
-                    Toast.makeText(requireContext(), "Like enviado para ${matchUser.name}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(),
+                        getString(R.string.like_enviado_para, matchUser.name), Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -302,7 +303,8 @@ class FindMatchesFragment : Fragment(R.layout.fragment_find_matches), CardStackL
         val tvMessage = dialogView.findViewById<android.widget.TextView>(R.id.tv_match_message)
         val btnKeepSwiping = dialogView.findViewById<android.widget.Button>(R.id.btn_keep_swiping)
 
-        tvMessage.text = "Você e ${matchedUser.name} curtem gêneros parecidos e se curtiram!"
+        tvMessage.text =
+            getString(R.string.voc_e_curtem_g_neros_parecidos_e_se_curtiram, matchedUser.name)
 
         val safeContext = requireContext().applicationContext
         val uid = FirebaseAuth.getInstance().currentUser?.uid

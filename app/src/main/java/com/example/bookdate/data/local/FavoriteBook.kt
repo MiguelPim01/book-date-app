@@ -9,5 +9,6 @@ data class FavoriteBook(
     val title: String,
     val author: String,
     val genres: String, // Vamos salvar como String única (ex: "Ficção, Terror")
-    val thumbnail: String?
+    val thumbnail: String?,
+    val description: String?
 )

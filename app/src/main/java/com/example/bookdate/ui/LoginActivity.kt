@@ -37,7 +37,8 @@ class LoginActivity : AppCompatActivity(), View.OnClickListener {
                     loginVM.loginWithGoogle(token)
                 }
             } catch (e: ApiException) {
-                Snackbar.make(binding.root, "Erro no Login Google: ${e.statusCode}", Snackbar.LENGTH_LONG).show()
+                Snackbar.make(binding.root,
+                    getString(R.string.erro_no_login_google, e.statusCode), Snackbar.LENGTH_LONG).show()
             }
         }
     }

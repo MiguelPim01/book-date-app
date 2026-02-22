@@ -403,7 +403,7 @@ class FindMatchesViewModel(application: Application) : AndroidViewModel(applicat
             PotentialMatch("36", "Robin", 25, "HQ, Super-heróis", "", 20, "Outro", "Feminino"),
 
             // ID 37: Davi (Homem Bi/Ambos, 35km)
-            PotentialMatch("37", "Davi", 24, "Terror, Mistério", "", 35, "Masculino", "Ambos"),
+            PotentialMatch("37", "Davi", 24, "Terror, Mistério", R.drawable.davi_profile_image.toString(), 35, "Masculino", "Ambos"),
 
             // ID 38: Sarah (Mulher Bi/Ambos, 28km)
             PotentialMatch("38", "Sarah", 26, "Autoajuda, Espiritualidade", "", 28, "Feminino", "Ambos"),
@@ -442,7 +442,16 @@ class FindMatchesViewModel(application: Application) : AndroidViewModel(applicat
             PotentialMatch("49", "Daniel", 27, "Ação, HQs", R.drawable.imagem_daniel.toString(), 10, "Masculino", "Feminino"),
 
             // ID 50: Renan (Homem Hetero, 7km)
-            PotentialMatch("50", "Renan", 21, "Fantasia, RPG", "", 7, "Masculino", "Feminino")
+            PotentialMatch("50", "Renan", 21, "Fantasia, RPG", "", 7, "Masculino", "Feminino"),
+
+            // ID 51: Antonio (Homem Hetero, 1km)
+            PotentialMatch("51", "Antonio", 22, "Literatura Clássica e Crônicas", R.drawable.antonio_profile_image.toString(), 1, "Masculino", "Feminino"),
+
+            // ID 52: Gustavo (Homem Gay, 11km)
+            PotentialMatch("52", "Gustavo", 21, "Ficção Científica e Terror Sobrenatural", R.drawable.gustavo_profile_image.toString(), 11, "Masculino", "Masculino"),
+
+            // ID 53: Arthur (Homem Hetero, 2km)
+            PotentialMatch("52", "Arthur", 21, "Ficção e Negócios", R.drawable.arthur_profile_image.toString(), 2, "Masculino", "Feminino")
         )
     }
 }

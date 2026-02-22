@@ -20,28 +20,106 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 
+/**
+ * ViewModel responsável por gerenciar o **perfil do usuário** (leitura e escrita) tanto no banco local (Room)
+ * quanto na nuvem (Firestore), além de fornecer a lógica de busca de endereço a partir de um CEP via ViaCEP.
+ *
+ * ### Responsabilidades
+ * - Expor o perfil local via [userProfile] (observável pela UI).
+ * - Sincronizar o perfil **da nuvem para o local** ([fetchProfileFromCloud]).
+ * - Persistir alterações **localmente e na nuvem** ([saveProfile]).
+ * - Consultar o serviço ViaCEP e publicar resultados/erros/estado de carregamento ([buscarCep]).
+ *
+ * ### Fontes de dados
+ * - **Local:** Room ([AppDatabase] / `userDao()`).
+ * - **Nuvem:** Firestore em `users/{uid}`.
+ * - **HTTP:** ViaCEP (Retrofit) via [ViaCepService].
+ *
+ * ### Observações
+ * - Operações de Room são executadas em `Dispatchers.IO` via [viewModelScope].
+ * - Firestore e Retrofit usam callbacks assíncronos (listeners/enqueue).
+ *
+ * @param application instância de [Application] usada para obter DAOs e recursos (strings).
+ */
 class ProfileViewModel(application: Application) : AndroidViewModel(application) {
 
+    /**
+     * DAO do usuário para persistência e leitura do perfil no banco local.
+     */
     private val userDao = AppDatabase.getDatabase(application).userDao()
+
+    /**
+     * Cliente do Firestore utilizado para sincronizar o perfil com a nuvem.
+     */
     private val firestore = FirebaseFirestore.getInstance()
+
+    /**
+     * Cliente do FirebaseAuth para identificar o usuário autenticado.
+     */
     private val auth = FirebaseAuth.getInstance()
 
+    /**
+     * Perfil do usuário persistido localmente (Room).
+     *
+     * A UI pode observar esta [LiveData] para renderizar o perfil e reagir a atualizações
+     * provocadas por [fetchProfileFromCloud] ou [saveProfile].
+     */
     val userProfile: LiveData<UserProfile> = userDao.getUser()
 
-    // 1. Instância do Serviço (antes estava no Fragment)
+    /**
+     * Cliente Retrofit do serviço ViaCEP.
+     *
+     * Mantido no ViewModel para centralizar a regra de negócio e evitar que a Fragment
+     * carregue lógica de infraestrutura.
+     */
     private val viaCepService = ViaCepService.create()
 
-    // 2. LiveData para comunicar com a Fragment
+    /**
+     * Resultado formatado do endereço (string pronta para exibição) após a busca de CEP.
+     *
+     * Use [addressResult] para observar na UI.
+     */
     private val _addressResult = MutableLiveData<String>()
     val addressResult: LiveData<String> = _addressResult
 
+    /**
+     * Mensagens de erro relacionadas à busca de CEP (ex.: não encontrado, falha de conexão).
+     *
+     * Use [cepError] para observar na UI.
+     */
     private val _cepError = MutableLiveData<String>()
     val cepError: LiveData<String> = _cepError
 
+    /**
+     * Indica se a busca de CEP está em andamento.
+     *
+     * Use [isLoading] para exibir/ocultar progress na UI.
+     */
     private val _isLoading = MutableLiveData<Boolean>()
     val isLoading: LiveData<Boolean> = _isLoading
 
-    // 3. Função Lógica (O "Cozinheiro")
+    /**
+     * Busca um endereço pelo CEP usando o serviço ViaCEP e publica o resultado em [addressResult]
+     * ou uma mensagem em [cepError].
+     *
+     * ### Regras e validações (comportamento atual)
+     * - Não há validação local do formato do CEP; o valor é enviado diretamente ao serviço.
+     * - Considera sucesso apenas quando:
+     *   - `response.isSuccessful`
+     *   - `body != null`
+     *   - `body.erro != true`
+     *
+     * ### Saída
+     * - Em sucesso, publica uma string formatada:
+     *   `"logradouro, bairro - localidade/uf"`
+     * - Em erro, publica strings do `resources` via [Application].
+     *
+     * ### Estado de carregamento
+     * - Define [isLoading] como `true` antes da chamada.
+     * - Define [isLoading] como `false` em `onResponse` e `onFailure`.
+     *
+     * @param cep CEP a ser consultado no ViaCEP (ex.: `"01001000"`).
+     */
     fun buscarCep(cep: String) {
         _isLoading.value = true
 
@@ -66,6 +144,28 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
         })
     }
 
+    /**
+     * Sincroniza o perfil do usuário autenticado do Firestore para o banco local (Room).
+     *
+     * ### Comportamento
+     * - Se não houver usuário autenticado (`uid == null`), registra log e retorna.
+     * - Lê o documento em `users/{uid}`.
+     * - Se existir, cria um [UserProfile] com valores padrão para evitar `null` e
+     *   salva no Room via [userDao].
+     *
+     * ### Defaults aplicados
+     * - Campos string obrigatórios (name/email/bio) usam `""` quando ausentes.
+     * - `maxDistance` assume `50` quando ausente.
+     * - Campos opcionais permanecem `null` quando ausentes (photoUri/gender/sexualPreference/cep/address).
+     *
+     * ### Efeitos colaterais
+     * - I/O de rede (Firestore).
+     * - Escrita no banco local em `Dispatchers.IO`.
+     *
+     * ### Observação
+     * - Logs atuais usam `R.string.*.toString()` em alguns pontos; isso imprime o **id numérico**
+     *   do recurso, não o texto do recurso.
+     */
     fun fetchProfileFromCloud() {
         val uid = auth.currentUser?.uid
 
@@ -109,6 +209,24 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
             }
     }
 
+    /**
+     * Persiste o perfil do usuário localmente (Room) e na nuvem (Firestore).
+     *
+     * ### Comportamento
+     * 1. Sempre salva localmente via [userDao] em `Dispatchers.IO`.
+     * 2. Se existir usuário autenticado (`uid != null`), sobrescreve o documento em `users/{uid}`
+     *    com um mapa contendo os campos do [UserProfile].
+     *
+     * ### Consistência
+     * - A escrita local e a escrita na nuvem acontecem de forma independente.
+     *   Se o Firestore falhar (rede/permissão), o dado pode ficar atualizado apenas localmente.
+     *
+     * ### Observação
+     * - `.set(userMap)` substitui o documento inteiro (por padrão). Se no futuro houver campos
+     *   adicionais no documento, talvez seja preferível `set(..., SetOptions.merge())`.
+     *
+     * @param user perfil a ser persistido.
+     */
     fun saveProfile(user: UserProfile) {
         val uid = auth.currentUser?.uid
 
@@ -135,11 +253,17 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
             firestore.collection("users").document(uid)
                 .set(userMap)
                 .addOnSuccessListener {
-                    Log.d("Firestore",
-                        getApplication<Application>().getString(R.string.perfil_salvo_na_nuvem_com_sucesso))
+                    Log.d(
+                        "Firestore",
+                        getApplication<Application>().getString(R.string.perfil_salvo_na_nuvem_com_sucesso)
+                    )
                 }
                 .addOnFailureListener { e ->
-                    Log.e("Firestore", getApplication<Application>().getString(R.string.erro_ao_salvar_na_nuvem), e)
+                    Log.e(
+                        "Firestore",
+                        getApplication<Application>().getString(R.string.erro_ao_salvar_na_nuvem),
+                        e
+                    )
                 }
         }
     }

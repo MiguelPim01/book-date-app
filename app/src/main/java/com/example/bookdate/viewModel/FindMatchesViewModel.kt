@@ -17,34 +17,117 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.example.bookdate.R
 
+/**
+ * ViewModel responsável pela tela de **descoberta de matches** (estilo cards/Tinder).
+ *
+ * Este ViewModel concentra:
+ * - Carregamento e construção da lista de [PotentialMatch] exibida na UI.
+ * - Regras de bloqueio da tela quando o perfil está incompleto ou há poucos livros favoritos.
+ * - Filtros (ex.: já deslizados/swiped, preferências de gênero, distância máxima).
+ * - Ordenação por afinidade de gêneros com base nos livros favoritos do usuário.
+ * - Persistência de swipes e matches (Room + Firestore).
+ *
+ * ### Fontes de dados
+ * - **Local (Room):** swipes (lista negra), favoritos (preferências), matches/salvamentos.
+ * - **Nuvem (Firestore):** registro de swipes e matches do usuário autenticado.
+ *
+ * ### Observações de estado
+ * - [matchesList] representa a lista atual de cards disponíveis.
+ * - [screenState] controla qual estado a tela deve exibir (loading, bloqueada, cards, vazio).
+ * - [matchEvent] funciona como “evento” para abrir um dialog quando ocorre match; como é LiveData,
+ *   pode reemitir em recriações de tela (rotação). Em cenários mais robustos, costuma-se usar um
+ *   wrapper de evento ou [kotlinx.coroutines.flow.StateFlow]/Channel.
+ *
+ * @param application instância de [Application] usada para obter o banco local.
+ */
 class FindMatchesViewModel(application: Application) : AndroidViewModel(application) {
 
+    /**
+     * Instância do banco local (Room) para leitura de swipes, favoritos e persistência de matches.
+     */
     private val db = AppDatabase.getDatabase(application)
+
+    /**
+     * Cliente do Firestore para gravar swipes/matches do usuário na nuvem.
+     */
     private val firestore = FirebaseFirestore.getInstance()
+
+    /**
+     * Cliente do FirebaseAuth para identificar o usuário autenticado.
+     */
     private val auth = FirebaseAuth.getInstance()
 
-    // Variável local para armazenar o perfil atual trazido pelo Fragment
+    /**
+     * Cache do perfil atual (normalmente fornecido pela Fragment ao abrir a tela).
+     *
+     * É usado para aplicar filtros de preferência (gênero/interesse) e distância.
+     * Se permanecer `null`, parte dos filtros pode ser ignorada.
+     */
     private var currentUser: UserProfile? = null
 
-    // Estados da Tela (LiveData)
+    /**
+     * Lista observável de possíveis matches (cards) disponíveis para a UI.
+     *
+     * Atualizada principalmente por [processMatchesLogic].
+     */
     private val _matchesList = MutableLiveData<List<PotentialMatch>>()
     val matchesList: LiveData<List<PotentialMatch>> = _matchesList
 
+    /**
+     * Estado observável da tela (loading, bloqueada, exibindo cards, lista vazia).
+     *
+     * Atualizado por [verifyLockState], [loadPotentialMatches] e [processMatchesLogic].
+     */
     private val _screenState = MutableLiveData<ScreenState>()
     val screenState: LiveData<ScreenState> = _screenState
 
+    /**
+     * Evento de match para notificar a UI (ex.: abrir dialog).
+     *
+     * - Emite um [PotentialMatch] quando um match acontece.
+     * - Deve ser resetado com [onDialogDismissed] após a UI consumir o evento.
+     */
     private val _matchEvent = MutableLiveData<PotentialMatch?>()
     val matchEvent: LiveData<PotentialMatch?> = _matchEvent
 
-    // Enum para controlar o que a tela mostra
+    /**
+     * Estados possíveis para controlar o que a tela deve renderizar.
+     */
     enum class ScreenState {
+        /** Carregando dados/rodando filtros/ordenando a lista. */
         LOADING,
-        LOCKED_PROFILE_INCOMPLETE, // Perfil incompleto ou poucos livros
-        SHOW_CARDS,                // Tudo certo, mostra o Tinder
-        EMPTY                      // Acabaram as pessoas
+
+        /** Tela bloqueada porque o perfil está incompleto e/ou há poucos livros favoritos. */
+        LOCKED_PROFILE_INCOMPLETE,
+
+        /** Tudo pronto: exibe os cards para swipe. */
+        SHOW_CARDS,
+
+        /** Não há mais candidatos disponíveis após filtros/ordenação. */
+        EMPTY
     }
 
-    // Função pública chamada pelo Fragment ao iniciar a tela
+    /**
+     * Verifica se a tela deve ficar bloqueada ou liberada com cards.
+     *
+     * Esta função é chamada tipicamente pela Fragment ao iniciar a tela, fornecendo:
+     * - o perfil do usuário atual (para filtros)
+     * - a contagem de livros (para regra mínima de uso)
+     *
+     * ### Regras de bloqueio
+     * - Perfil deve estar “completo” conforme [isProfileComplete]
+     * - `bookCount` deve ser >= 3
+     *
+     * ### Lógica anti-“zumbi”
+     * Ao abrir a tela, remove da lista atual quaisquer candidatos que já tenham sido swipados
+     * (estavam em memória/LiveData mas já estão na lista negra no banco).
+     *
+     * - Se após a limpeza a lista ficar vazia, chama [loadPotentialMatches].
+     * - Se ainda houver candidatos, libera a tela com [ScreenState.SHOW_CARDS].
+     *
+     * @param user perfil atual do usuário (pode ser `null`).
+     * @param bookCount quantidade de livros (ex.: favoritos) usada para destravar a experiência.
+     */
     fun verifyLockState(user: UserProfile?, bookCount: Int) {
         this.currentUser = user
 
@@ -80,6 +163,12 @@ class FindMatchesViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
+    /**
+     * Inicia o carregamento/reprocessamento da lista de possíveis matches.
+     *
+     * Define [screenState] como [ScreenState.LOADING] e executa [processMatchesLogic]
+     * em `Dispatchers.IO`.
+     */
     fun loadPotentialMatches() {
         _screenState.value = ScreenState.LOADING
 
@@ -88,6 +177,25 @@ class FindMatchesViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
+    /**
+     * Processa a lógica principal de recomendação:
+     * 1) Carrega lista negra (swipes) do banco.
+     * 2) Carrega livros favoritos para inferir preferências de gênero.
+     * 3) Constrói um “score” de afinidade por gênero (com tradução/normalização).
+     * 4) Filtra candidatos:
+     *    - não estar na lista de swipes
+     *    - compatibilidade de preferências (mútua) quando [currentUser] existe
+     *    - distância dentro do máximo configurado
+     * 5) Ordena por afinidade (maior score primeiro).
+     * 6) Atualiza [matchesList] e [screenState] na thread principal.
+     *
+     * ### Observações
+     * - No estado atual, usa [setupMockData] como fonte de candidatos.
+     * - A tradução de gêneros tenta aproximar categorias vindas de API (em inglês) para termos
+     *   usados no app (em PT-BR).
+     *
+     * @throws CancellationException se a coroutine for cancelada pelo escopo (comportamento padrão).
+     */
     private suspend fun processMatchesLogic() {
         // 1. Carregar lista negra (Swiped)
         val swipedIds = db.matchDao().getAllSwipedUserIds()
@@ -137,7 +245,10 @@ class FindMatchesViewModel(application: Application) : AndroidViewModel(applicat
         if (currentUser == null) {
             android.util.Log.d("DEBUG_MATCH", "PERIGO: currentUser está NULO! Filtros serão ignorados.")
         } else {
-            android.util.Log.d("DEBUG_MATCH", "Meu Perfil -> Gênero: '${currentUser?.gender}', Prefere: '${currentUser?.sexualPreference}', MaxDist: ${currentUser?.maxDistance}")
+            android.util.Log.d(
+                "DEBUG_MATCH",
+                "Meu Perfil -> Gênero: '${currentUser?.gender}', Prefere: '${currentUser?.sexualPreference}', MaxDist: ${currentUser?.maxDistance}"
+            )
         }
 
         // 4. Filtrar e Ordenar a lista de Matches
@@ -149,7 +260,10 @@ class FindMatchesViewModel(application: Application) : AndroidViewModel(applicat
 
             if (!notSwiped) {
                 // Se foi barrado aqui, nem checa o resto
-                android.util.Log.d("DEBUG_MATCH", "Candidato ${candidate.name} (ID ${candidate.id}) REJEITADO: Já estava na lista de Swipes.")
+                android.util.Log.d(
+                    "DEBUG_MATCH",
+                    "Candidato ${candidate.name} (ID ${candidate.id}) REJEITADO: Já estava na lista de Swipes."
+                )
                 return@filter false
             }
 
@@ -189,13 +303,16 @@ class FindMatchesViewModel(application: Application) : AndroidViewModel(applicat
 
                 // LOG 3: O veredito final para cada pessoa
                 if (!logicMatch) {
-                    android.util.Log.d("DEBUG_MATCH", """
+                    android.util.Log.d(
+                        "DEBUG_MATCH",
+                        """
                         REJEITADO: ${candidate.name}
                         - Motivo: 
                         - Gênero Ok? $isCandidateGenderOk (Eu busco $myPref, Candidato é ${candidate.gender})
                         - Interesse Mútuo? $doesCandidateLikeMe (Candidato busca $candidateInterest, Eu sou $myGender)
                         - Distância Ok? $isDistanceOk (Distância: ${candidate.distanceKm}km, Limite: ${myMaxDist}km)
-                    """.trimIndent())
+                    """.trimIndent()
+                    )
                 }
             }
 
@@ -223,7 +340,23 @@ class FindMatchesViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
-    // Função chamada quando o usuário desliza o cartão
+    /**
+     * Deve ser chamada quando o usuário desliza um card.
+     *
+     * ### Comportamento
+     * - Salva o swipe localmente (Room) e na nuvem (Firestore).
+     * - Se `directionRight == true`, trata como “like” e pode gerar um match:
+     *   - Atualmente a “reciprocidade” é simulada por uma lista fixa de IDs.
+     *   - Quando há match, persiste em Room e Firestore via [saveMatch] e emite [matchEvent]
+     *     para a UI exibir um dialog.
+     *
+     * ### Observações
+     * - Se não houver usuário autenticado, a função retorna imediatamente.
+     * - Persistência ocorre em `Dispatchers.IO`.
+     *
+     * @param matchUser candidato que foi deslizado.
+     * @param directionRight `true` para like (direita), `false` para dislike (esquerda).
+     */
     fun onCardSwiped(matchUser: PotentialMatch, directionRight: Boolean) {
         val uid = auth.currentUser?.uid ?: return
 
@@ -250,6 +383,15 @@ class FindMatchesViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
+    /**
+     * Persiste um match quando há reciprocidade.
+     *
+     * ### Persistência
+     * - **Local:** salva um [MatchedUser] no Room.
+     * - **Nuvem:** grava um documento em `users/{uid}/matches/{user.id}`.
+     *
+     * @param user candidato com quem ocorreu match.
+     */
     private suspend fun saveMatch(user: PotentialMatch) {
         val uid = auth.currentUser?.uid ?: return
 
@@ -277,10 +419,21 @@ class FindMatchesViewModel(application: Application) : AndroidViewModel(applicat
             .collection("matches").document(user.id).set(matchMap)
     }
 
+    /**
+     * Deve ser chamada pela UI após o dialog de match ser fechado,
+     * para “consumir”/resetar o evento publicado em [matchEvent].
+     */
     fun onDialogDismissed() {
         _matchEvent.value = null
     }
 
+    /**
+     * Verifica se o perfil possui os campos mínimos para liberar a tela de matches.
+     *
+     * @param user perfil a ser validado.
+     * @return `true` se todos os campos obrigatórios (nome, bio, foto, gênero, preferência sexual e CEP)
+     * estiverem preenchidos; caso contrário `false`.
+     */
     private fun isProfileComplete(user: UserProfile?): Boolean {
         if (user == null) return false
         return !user.name.isNullOrBlank() &&
@@ -291,7 +444,14 @@ class FindMatchesViewModel(application: Application) : AndroidViewModel(applicat
                 !user.cep.isNullOrBlank()
     }
 
-    // Dados Mockados - 20 Usuários com distâncias fixas e lógica consistente
+    /**
+     * Fornece uma lista mockada de candidatos a match.
+     *
+     * Útil para desenvolvimento e testes locais da lógica de filtro/ordenação.
+     * Em produção, tende a ser substituída por uma fonte remota (ex.: Firestore/REST).
+     *
+     * @return lista mutável de [PotentialMatch].
+     */
     private fun setupMockData(): MutableList<PotentialMatch> {
         return mutableListOf(
             // ID 1: Ana Clara (Mulher hetero, 5km)

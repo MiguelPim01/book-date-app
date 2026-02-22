@@ -13,11 +13,40 @@ import com.example.bookdate.utils.RegisterResult
 import com.example.bookdate.viewModel.RegisterViewModel
 import com.google.android.material.snackbar.Snackbar
 
+/**
+ * Activity responsável pela tela de cadastro de usuário.
+ *
+ * ### Responsabilidades
+ * - Renderizar a UI de registro usando ViewBinding ([ActivityRegisterBinding]).
+ * - Capturar dados digitados (nome, telefone, e-mail, senha).
+ * - Validar entradas básicas (campos vazios e confirmação de senha).
+ * - Disparar o cadastro via [RegisterViewModel].
+ * - Observar [RegisterResult] e reagir:
+ *   - em sucesso: navegar para [LoginActivity]
+ *   - em erro: exibir mensagem com [Snackbar]
+ *
+ * ### Observações
+ * - O campo `phone` é validado apenas como “não vazio” nesta Activity e não é enviado para
+ *   [RegisterViewModel.registerUser] (comportamento atual).
+ * - A Activity implementa [View.OnClickListener] para tratar cliques dos componentes principais.
+ */
 class RegisterActivity : AppCompatActivity(), View.OnClickListener {
 
+    /**
+     * Binding do layout da Activity. Inicializado em [onCreate].
+     */
     private lateinit var binding: ActivityRegisterBinding
+
+    /**
+     * ViewModel responsável pelo fluxo de registro (Firebase Auth + Firestore).
+     */
     private lateinit var registerVM: RegisterViewModel
 
+    /**
+     * Inicializa a UI, configura listeners e registra observadores do resultado do cadastro.
+     *
+     * @param savedInstanceState estado previamente salvo (pode ser `null`).
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityRegisterBinding.inflate(layoutInflater)
@@ -31,6 +60,20 @@ class RegisterActivity : AppCompatActivity(), View.OnClickListener {
         setObserver()
     }
 
+    /**
+     * Registra observador no [RegisterViewModel] para reagir ao estado do cadastro.
+     *
+     * ### Comportamento
+     * - [RegisterResult.Success]:
+     *   - navega para [LoginActivity]
+     *   - finaliza a tela atual com [finish]
+     * - [RegisterResult.Error]:
+     *   - converte [AuthError] em `string resource` apropriada
+     *   - exibe feedback usando [Snackbar]
+     *
+     * ### Observação
+     * - O `else -> Unit` protege contra estados futuros/inesperados do sealed class.
+     */
     fun setObserver() {
         registerVM.getRegisterResult().observe(this, Observer {
             when (it) {
@@ -53,6 +96,22 @@ class RegisterActivity : AppCompatActivity(), View.OnClickListener {
         })
     }
 
+    /**
+     * Trata cliques da tela.
+     *
+     * ### Ações suportadas
+     * - Botão de registrar (`R.id.register_button`):
+     *   - Lê campos (nome, telefone, e-mail, senha e confirmação).
+     *   - Valida:
+     *     - nenhum campo pode estar vazio
+     *     - senhas devem coincidir
+     *   - Em caso de sucesso, chama [RegisterViewModel.registerUser].
+     *
+     * - Botão/área de voltar (`R.id.register_click_back_view`):
+     *   - navega para [LoginActivity] e finaliza a tela atual.
+     *
+     * @param v view clicada.
+     */
     override fun onClick(v: View) {
         if (v.id == R.id.register_button) {
             val name = binding.registerEditName.text.toString()
@@ -63,15 +122,12 @@ class RegisterActivity : AppCompatActivity(), View.OnClickListener {
 
             if (name == "" || phone == "" || email == "" || pass1 == "" || pass2 == "") {
                 Snackbar.make(binding.root, R.string.register_fill_fields, Snackbar.LENGTH_SHORT).show()
-            }
-            else if (pass1 != pass2) {
+            } else if (pass1 != pass2) {
                 Snackbar.make(binding.root, R.string.register_diff_passwords, Snackbar.LENGTH_SHORT).show()
-            }
-            else {
+            } else {
                 registerVM.registerUser(name, email, pass1)
             }
-        }
-        else if (v.id == R.id.register_click_back_view) {
+        } else if (v.id == R.id.register_click_back_view) {
             startActivity(Intent(this, LoginActivity::class.java))
             finish()
         }

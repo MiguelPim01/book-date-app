@@ -20,17 +20,66 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.lifecycle.Observer
 import com.bumptech.glide.Glide
 
+/**
+ * Activity principal do aplicativo (host da navegação).
+ *
+ * Esta Activity concentra:
+ * - Configuração do tema (desativando modo noturno).
+ * - Inicialização de ViewModels globais do app.
+ * - Sincronização inicial de dados locais com a nuvem (perfil e favoritos).
+ * - Configuração de navegação com:
+ *   - Navigation Component ([NavController]/[NavHostFragment])
+ *   - Drawer (gaveta lateral)
+ *   - BottomNavigation (abas inferiores)
+ *   - Toolbar (inclui ação de logout)
+ * - Preenchimento do header do drawer com dados do usuário (nome, e-mail e foto via Glide).
+ *
+ * ### Observações
+ * - O logout limpa a sessão do Firebase e apaga o banco local (via [MainViewModel.logout]),
+ *   depois redireciona para [LoginActivity].
+ * - Parte da lógica de sincronização de matches/swipes está comentada para facilitar testes.
+ */
 class MainActivity : AppCompatActivity(), View.OnClickListener {
 
+    /**
+     * ViewBinding do layout principal.
+     */
     private lateinit var binding: ActivityMainBinding
+
+    /**
+     * ViewModel de escopo geral para ações globais (ex.: logout).
+     */
     private lateinit var mainVM: MainViewModel
+
+    /**
+     * Controlador de navegação do Navigation Component.
+     */
     private lateinit var navController: NavController
+
+    /**
+     * ViewModel do perfil; usado para sincronizar dados do Firestore para o Room ao iniciar.
+     */
     private lateinit var profileViewModel: ProfileViewModel
+
+    /**
+     * ViewModel de livros; usado para sincronizar favoritos do Firestore para o Room ao iniciar.
+     */
     private lateinit var bookViewModel: BookViewModel
+
+    /**
+     * ViewModel de matches; opcionalmente usado para baixar matches/swipes da nuvem.
+     */
     private lateinit var userMatchesViewModel: UserMatchesViewModel
 
+    /**
+     * Inicializa UI, ViewModels, sincronizações iniciais, menu de logout e navegação.
+     *
+     * @param savedInstanceState estado previamente salvo (pode ser `null`).
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Força modo claro para a aplicação.
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
 
         binding = ActivityMainBinding.inflate(layoutInflater)
@@ -41,10 +90,11 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
         bookViewModel = ViewModelProvider(this).get(BookViewModel::class.java)
         userMatchesViewModel = ViewModelProvider(this).get(UserMatchesViewModel::class.java)
 
-        // Chamando as funções para baixar os dados da nuvem
+        // Sincronização inicial de dados vindos da nuvem.
         profileViewModel.fetchProfileFromCloud()
         bookViewModel.fetchFavoritesFromCloud()
-        // comentado para podermos testar sem que ele lembre todas as pessoas que já viu
+
+        // Comentado para testes: evita "lembrar" todos os swipes/matches históricos.
         // userMatchesViewModel.fetchMatchesAndSwipesFromCloud()
 
         // Configuração do Menu da Toolbar (Logout)
@@ -60,10 +110,20 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
 
         setupNavigation()
         setupDrawerHeader()
-
         setObserver()
     }
 
+    /**
+     * Observa o perfil do usuário salvo localmente e atualiza o header do Drawer.
+     *
+     * ### Atualizações
+     * - Nome e e-mail em TextViews
+     * - Foto de perfil via Glide (com placeholder e circle crop)
+     *
+     * ### Observação
+     * - O fallback atual usa `R.string.*.toString()` quando o usuário é nulo, o que resulta
+     *   no **id numérico** do recurso, não no texto. O ideal seria `getString(R.string...)`.
+     */
     fun setObserver() {
         mainVM.getUser().observe(this, Observer { userProfile ->
             val header = binding.navigationDrawerMain.getHeaderView(0)
@@ -83,10 +143,31 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
         })
     }
 
+    /**
+     * Listener obrigatório pela interface [View.OnClickListener].
+     *
+     * Atualmente não é utilizado diretamente (os cliques são tratados em listeners específicos
+     * de menu/drawer/bottom nav).
+     */
     override fun onClick(v: View) {}
 
+    /**
+     * Configura toda a navegação da Activity:
+     * - Inicializa [navController] via [NavHostFragment].
+     * - Configura:
+     *   1) Drawer (gaveta principal)
+     *   2) Drawer inferior (opção de logout)
+     *   3) BottomNavigation (seleção e reseleção)
+     *   4) Sincronização visual do BottomNavigation conforme destino
+     *   5) Integração da Toolbar com o NavController (AppBarConfiguration)
+     *
+     * ### Destaque
+     * - A aba `findMatchesFragment` funciona como “botão de pânico” e limpa a back stack.
+     * - O listener de reseleção contém correção para navegação quando o destino atual é da gaveta.
+     */
     private fun setupNavigation() {
-        val navHostFrag = supportFragmentManager.findFragmentById(R.id.fragmentContainerView) as NavHostFragment
+        val navHostFrag =
+            supportFragmentManager.findFragmentById(R.id.fragmentContainerView) as NavHostFragment
         navController = navHostFrag.navController
 
         // 1. CONFIGURAÇÃO DA GAVETA (DRAWER)
@@ -106,6 +187,7 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
             true
         }
 
+        // Drawer inferior com logout
         binding.navigationDrawerBottom.setNavigationItemSelectedListener { item ->
             if (item.itemId == R.id.menu_logout) {
                 binding.drawerLayout.closeDrawers()
@@ -129,7 +211,7 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
             }
         }
 
-        // 3. LISTENER DE RE-SELEÇÃO (Onde consertamos seu bug)
+        // 3. LISTENER DE RE-SELEÇÃO (Correção de bug de navegação)
         binding.bottomNavMenu.setOnItemReselectedListener { item ->
             val currentId = navController.currentDestination?.id
             // Lista de telas da gaveta
@@ -138,11 +220,11 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
             if (item.itemId == R.id.findMatchesFragment) {
                 navController.popBackStack(navController.graph.startDestinationId, false)
             }
-            // CORREÇÃO: Se estamos numa tela de gaveta, forçamos a navegação
+            // Se estamos numa tela de gaveta, forçamos a navegação ao reselecionar
             else if (currentId in drawerDestinations) {
                 NavigationUI.onNavDestinationSelected(item, navController)
             }
-            // Se não estiver na gaveta, o clique repetido não faz nada (padrão)
+            // Caso contrário, mantém comportamento padrão (não faz nada)
         }
 
         // 4. SINCRONIZAÇÃO VISUAL (Mantém ícones corretos)
@@ -156,10 +238,10 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
                 R.id.bookDetailsFragment   // Detalhes do Livro
             )
 
-            // Controla a visibilidade
+            // Controla a visibilidade do BottomNavigation
             binding.bottomNavMenu.visibility = if (showBottomNav) View.VISIBLE else View.GONE
 
-            // Lógica de desmarcar itens (mantém igual)
+            // Lógica de desmarcar itens quando não estamos em uma aba principal
             val isMainTab = destination.id in setOf(
                 R.id.findMatchesFragment,
                 R.id.userMatchesFragment,
@@ -192,6 +274,18 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
         binding.toolbar.setupWithNavController(navController, appBarConfiguration)
     }
 
+    /**
+     * Configura o header do Drawer com informações atuais do usuário.
+     *
+     * ### Comportamento
+     * - Obtém o [LiveData] via [MainViewModel.getUser] e tenta usar o valor atual (`value`)
+     *   para preencher nome e foto.
+     * - Carrega foto via Glide com placeholder e circle crop.
+     *
+     * ### Observações
+     * - Como usa `user.value`, pode não refletir imediatamente o dado do Room (pode estar `null`).
+     * - O fallback atual usa `R.string.*.toString()`, o que resulta no **id numérico** do recurso.
+     */
     private fun setupDrawerHeader() {
         val header = binding.navigationDrawerMain.getHeaderView(0)
         val ivPhoto = header.findViewById<android.widget.ImageView>(R.id.drawer_user_photo)

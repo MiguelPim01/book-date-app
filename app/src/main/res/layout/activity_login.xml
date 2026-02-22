@@ -73,7 +73,7 @@
         android:id="@+id/login_google_button"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Entrar com Google"
+        android:text="@string/google_sign_in"
         android:drawableLeft="@drawable/icons8_google"
         android:padding="12dp"
         android:backgroundTint="#FFFFFF"

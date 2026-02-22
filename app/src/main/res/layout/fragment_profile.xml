@@ -40,7 +40,7 @@
             android:id="@+id/tilName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Nome"
+            android:hint="@string/_profile_name"
             android:layout_marginTop="32dp">
 
             <com.google.android.material.textfield.TextInputEditText
@@ -53,7 +53,7 @@
             android:id="@+id/tilEmail"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Email"
+            android:hint="@string/_profile_email"
             android:layout_marginTop="16dp">
 
             <com.google.android.material.textfield.TextInputEditText
@@ -67,7 +67,7 @@
             android:id="@+id/tilBio"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Bio / Sobre mim"
+            android:hint="@string/_profile_bio"
             android:layout_marginTop="16dp">
 
             <com.google.android.material.textfield.TextInputEditText
@@ -82,7 +82,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Gênero"
+            android:text="@string/_profile_genre"
             android:layout_marginTop="16dp"/>
 
         <Spinner
@@ -94,7 +94,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Preferência Sexual"
+            android:text="@string/_profile_sexual"
             android:layout_marginTop="16dp"/>
 
         <Spinner
@@ -114,28 +114,28 @@
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:layout_height="wrap_content"
-                android:hint="CEP"
+                android:hint="@string/_profile_cep"
                 android:inputType="number"/>
 
             <Button
                 android:id="@+id/btnSearchCep"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Buscar"/>
+                android:text="@string/_profile_search"/>
         </LinearLayout>
 
         <EditText
             android:id="@+id/etAddress"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Endereço"
+            android:hint="@string/_profile_adress"
             android:enabled="false"/>
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilMaxDistance"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Distância Máxima (km)"
+            android:hint="@string/_profile_max_dist"
             android:layout_marginTop="16dp">
 
             <com.google.android.material.textfield.TextInputEditText

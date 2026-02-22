@@ -73,7 +73,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:scaleType="fitCenter"
             android:src="@drawable/heart"
-            app:tint="#4CAF50" />
+            app:tint="@color/heart_green" />
     </LinearLayout>
 
     <LinearLayout
@@ -82,7 +82,7 @@
         android:layout_height="match_parent"
         android:orientation="vertical"
         android:gravity="center"
-        android:background="#FAFAFA"
+        android:background="@color/matches_background"
         android:elevation="10dp"
         android:padding="32dp"
         android:visibility="gone">
@@ -91,26 +91,26 @@
             android:layout_width="100dp"
             android:layout_height="100dp"
             android:src="@drawable/ic_launcher_foreground"
-            app:tint="#E91E63"/>
+            app:tint="@color/book_heart_full"/>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="Perfil Incompleto"
+            android:text="@string/incomplete_profile"
             android:textSize="24sp"
             android:textStyle="bold"
             android:gravity="center"
-            android:textColor="#000000"/>
+            android:textColor="@color/full_black"/>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Finalize seu perfil e selecione ao menos 3 livros favoritos antes de começar a buscar."
+            android:text="@string/incomplete_profile_message"
             android:textSize="16sp"
             android:gravity="center"
-            android:textColor="#666666"/>
+            android:textColor="@color/letter_gray"/>
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

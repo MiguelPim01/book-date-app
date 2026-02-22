@@ -25,7 +25,7 @@
         android:src="@drawable/fav_heart"
         android:scaleType="fitCenter"
         android:padding="8dp"
-        app:tint="#E91E63"
+        app:tint="@color/book_heart_full"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -62,7 +62,7 @@
                 android:gravity="center"
                 android:textSize="24sp"
                 android:textStyle="bold"
-                android:textColor="#000000"
+                android:textColor="@color/full_black"
                 tools:text="Título do Livro" />
 
             <TextView
@@ -72,7 +72,7 @@
                 android:layout_marginTop="8dp"
                 android:gravity="center"
                 android:textSize="18sp"
-                android:textColor="#666666"
+                android:textColor="@color/letter_gray"
                 tools:text="Nome do Autor" />
 
             <TextView
@@ -84,7 +84,7 @@
                 android:textSize="14sp"
                 android:paddingHorizontal="12dp"
                 android:paddingVertical="4dp"
-                android:backgroundTint="#FCE4EC"
+                android:backgroundTint="@color/little_letter"
                 tools:text="Ficção Científica" />
 
             <TextView

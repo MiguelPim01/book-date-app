@@ -142,4 +142,22 @@
 
     <!-- User Book Fragment strings -->
     <string name="user_books_no_books">Você ainda não possui livros favoritos!</string>
+
+    <!-- Other -->
+    <string name="google_sign_in">Entrar com o Google</string>
+    <string name="dialog_match_phrase">Deu Match!</string>
+    <string name="dialog_match_description">Você e Ana Clara se curtiram!</string>
+    <string name="dialog_match_scroll">Continuar Deslizando</string>
+    <string name="incomplete_profile">Perfil Incompleto</string>
+    <string name="incomplete_profile_message">Finalize seu perfil e selecione ao menos 3 livros favoritos antes de começar a buscar.</string>
+
+    <string name="_profile_name">Nome</string>
+    <string name="_profile_email">Email</string>
+    <string name="_profile_bio">Bio / Sobre mim</string>
+    <string name="_profile_genre">Gênero</string>
+    <string name="_profile_sexual">Preferência Sexual</string>
+    <string name="_profile_cep">CEP</string>
+    <string name="_profile_adress">Endereço</string>
+    <string name="_profile_max_dist">Distância Máxima (km)</string>
+    <string name="_profile_search">Buscar</string>
 </resources>

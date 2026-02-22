@@ -169,11 +169,11 @@ class BookActivity : AppCompatActivity(), View.OnClickListener {
         if (isFavorite) {
             // Coração cheio e vermelho
             binding.bookDetailsFavorite.setImageResource(R.drawable.ic_heart_filled)
-            binding.bookDetailsFavorite.setColorFilter(Color.parseColor("#E91E63"))
+            binding.bookDetailsFavorite.setColorFilter(Color.parseColor(R.color.book_heart_full.toString()))
         } else {
             // Coração vazio e preto/cinza
             binding.bookDetailsFavorite.setImageResource(R.drawable.fav_heart)
-            binding.bookDetailsFavorite.setColorFilter(Color.parseColor("#424242"))
+            binding.bookDetailsFavorite.setColorFilter(Color.parseColor(R.color.book_heart_empty.toString()))
         }
     }
 

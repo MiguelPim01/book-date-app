@@ -47,14 +47,32 @@
     </androidx.appcompat.widget.LinearLayoutCompat>
 
 
-    <com.google.android.material.navigation.NavigationView
-        android:id="@+id/navigationDrawer"
+    <LinearLayout
+        android:id="@+id/drawer_container"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_gravity="start"
-        android:fitsSystemWindows="true"
-        app:menu="@menu/menu_drawer"
-        />
+        android:orientation="vertical"
+        android:fitsSystemWindows="true">
+
+        <!-- Top: header + main items -->
+        <com.google.android.material.navigation.NavigationView
+            android:id="@+id/navigationDrawerMain"
+            android:layout_width="wrap_content"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:fitsSystemWindows="true"
+            app:headerLayout="@layout/drawer_header"
+            app:menu="@menu/menu_drawer" />
+
+        <!-- Bottom: logout -->
+        <com.google.android.material.navigation.NavigationView
+            android:id="@+id/navigationDrawerBottom"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:menu="@menu/menu_drawer_bottom" />
+
+    </LinearLayout>
 
 
 </androidx.drawerlayout.widget.DrawerLayout>

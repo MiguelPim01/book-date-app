@@ -17,6 +17,8 @@ import com.example.bookdate.viewModel.BookViewModel
 import com.example.bookdate.viewModel.ProfileViewModel
 import com.example.bookdate.viewModel.UserMatchesViewModel
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.lifecycle.Observer
+import com.bumptech.glide.Glide
 
 class MainActivity : AppCompatActivity(), View.OnClickListener {
 
@@ -57,6 +59,28 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
         }
 
         setupNavigation()
+        setupDrawerHeader()
+
+        setObserver()
+    }
+
+    fun setObserver() {
+        mainVM.getUser().observe(this, Observer { userProfile ->
+            val header = binding.navigationDrawerMain.getHeaderView(0)
+            val ivPhoto = header.findViewById<android.widget.ImageView>(R.id.drawer_user_photo)
+            val tvName = header.findViewById<android.widget.TextView>(R.id.drawer_user_name)
+            val tvEmail = header.findViewById<android.widget.TextView>(R.id.drawer_user_email)
+
+            tvName.text = userProfile?.name ?: R.string.drawer_user_placeholder.toString()
+            tvEmail.text = userProfile?.email ?: R.string.drawer_email_placeholder.toString()
+
+            Glide.with(this)
+                .load(userProfile?.photoUri)
+                .placeholder(R.drawable.profile_placeholder)
+                .error(R.drawable.profile_placeholder)
+                .circleCrop()
+                .into(ivPhoto)
+        })
     }
 
     override fun onClick(v: View) {}
@@ -66,10 +90,9 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
         navController = navHostFrag.navController
 
         // 1. CONFIGURAÇÃO DA GAVETA (DRAWER)
-        binding.navigationDrawer.setNavigationItemSelectedListener { menuItem ->
+        binding.navigationDrawerMain.setNavigationItemSelectedListener { menuItem ->
             binding.drawerLayout.closeDrawers()
 
-            // Navegação segura: limpa a pilha até o início antes de abrir a gaveta
             val navOptions = androidx.navigation.NavOptions.Builder()
                 .setLaunchSingleTop(true)
                 .setPopUpTo(navController.graph.startDestinationId, false)
@@ -81,6 +104,16 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
                 e.printStackTrace()
             }
             true
+        }
+
+        binding.navigationDrawerBottom.setNavigationItemSelectedListener { item ->
+            if (item.itemId == R.id.menu_logout) {
+                binding.drawerLayout.closeDrawers()
+                mainVM.logout()
+                startActivity(Intent(this, LoginActivity::class.java))
+                finish()
+                true
+            } else false
         }
 
         // 2. LISTENER DE SELEÇÃO (Troca de abas normal)
@@ -157,5 +190,21 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
         )
         val appBarConfiguration = AppBarConfiguration(topLevelDestinations, binding.drawerLayout)
         binding.toolbar.setupWithNavController(navController, appBarConfiguration)
+    }
+
+    private fun setupDrawerHeader() {
+        val header = binding.navigationDrawerMain.getHeaderView(0)
+        val ivPhoto = header.findViewById<android.widget.ImageView>(R.id.drawer_user_photo)
+        val tvName = header.findViewById<android.widget.TextView>(R.id.drawer_user_name)
+
+        val user = mainVM.getUser()
+        tvName.text = user.value?.name ?: R.string.drawer_user_placeholder.toString()
+
+        Glide.with(this)
+            .load(user.value?.photoUri)
+            .placeholder(R.drawable.profile_placeholder)
+            .error(R.drawable.profile_placeholder)
+            .circleCrop()
+            .into(ivPhoto)
     }
 }

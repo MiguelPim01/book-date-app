@@ -73,6 +73,8 @@
     <string name="drawer_profile">Perfil</string>
     <string name="drawer_books">Bestsellers</string>
     <string name="drawer_logout">Logout</string>
+    <string name="drawer_user_placeholder">Usuário</string>
+    <string name="drawer_email_placeholder">usuario@gmail.com</string>
 
     <!-- Bottom Labels -->
     <string name="bottom_find_matches">Buscar</string>

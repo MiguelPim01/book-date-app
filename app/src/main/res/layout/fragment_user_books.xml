@@ -20,7 +20,7 @@
         android:id="@+id/tv_empty_books"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Você ainda não possui livros favoritos!"
+        android:text="@string/user_books_no_books"
         android:textAlignment="center"
         android:textSize="16sp"
         android:textColor="#888888"

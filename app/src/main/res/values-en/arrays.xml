@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="genders_array">
+        <item>Select your gender...</item>
+        <item>Male</item>
+        <item>Female</item>
+        <item>Other</item>
+    </string-array>
+
+    <string-array name="preferences_array">
+        <item>I\'m interested in…</item>
+        <item>Male</item>
+        <item>Female</item>
+        <item>No preference</item>
+    </string-array>
+</resources>

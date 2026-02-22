@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BookDate</string>
+
+    <!-- Greetings Activity strings -->
+    <string name="greetings_welcome">Welcome to BookDate</string>
+    <string name="greetings_app_description">A dating app based on your literary taste</string>
+    <string name="greetings_button">START</string>
+
+    <!-- Login Activity strings -->
+    <string name="login_edit_email">Email</string>
+    <string name="login_edit_password">Password</string>
+    <string name="login_button">SIGN IN</string>
+    <string name="login_register">Don’t have an account? Sign up</string>
+    <string name="login_forgot_password">Forgot my password</string>
+
+    <string name="login_type_email">Enter your email</string>
+    <string name="login_type_password">Enter your password</string>
+    <string name="login_type_email_and_password">Enter your email and password</string>
+
+    <!-- Register Activity strings -->
+    <string name="register_name_back">Login</string>
+    <string name="register_top_text">Create a new account</string>
+    <string name="register_edit_name">Full name</string>
+    <string name="register_edit_phone">Phone number</string>
+    <string name="register_edit_email">Email</string>
+    <string name="register_edit_password1">Password</string>
+    <string name="register_edit_password2">Confirm your password</string>
+    <string name="register_button">SIGN UP</string>
+
+    <string name="register_fill_fields">Fill in all fields</string>
+    <string name="register_diff_passwords">Passwords must match</string>
+
+    <!-- Book Activity strings -->
+    <string name="book_title"></string>
+    <string name="book_year">1984</string>
+    <string name="book_author">Author: George Orwell</string>
+    <string name="book_description">Description: a dystopian classic portraying a totalitarian future under constant surveillance by &quot;Big Brother&quot;</string>
+    <string name="book_genre1">Dystopian Fiction</string>
+    <string name="book_genre2">Political Fiction</string>
+
+    <!-- Profile Fragment strings -->
+    <string name="profile_name">User Name</string>
+    <string name="profile_age_genre">Age • Gender</string>
+    <string name="profile_phone_title">Phone</string>
+    <string name="profile_phone_number">(00) 00000-0000</string>
+    <string name="profile_sexual_title">Sexual orientation</string>
+    <string name="profile_sexual_orientation">Orientation</string>
+    <string name="profile_adress_title">Address</string>
+    <string name="profile_adress_example">Example Street, 123 - Neighborhood, City/State</string>
+    <string name="profile_fav_genres">Favorite literary genres</string>
+
+    <!-- Find Matches Fragment strings -->
+    <string name="find_matches_name_and_age">Andre Pacheco - 25</string>
+    <string name="find_matches_genres">Science fiction, Animation,\nAdventure</string>
+
+    <!-- Firebase Messages -->
+    <string name="firebase_error_user_not_found">User not found</string>
+    <string name="firebase_error_invalid_credentials">Incorrect email or password</string>
+    <string name="firebase_error_network_problem">A connection error occurred</string>
+    <string name="firebase_error_unknown_error">Failed to sign in</string>
+    <string name="firebase_error_weak_password">Your password must be at least 6 characters long</string>
+    <string name="firebase_error_user_collition">User already exists</string>
+
+    <string name="firebase_reset_password_email_sent">Password reset email sent</string>
+
+    <!-- Toolbar Labels -->
+    <string name="toolbar_find_matches">Find Matches</string>
+    <string name="toolbar_user_matches">My Matches</string>
+    <string name="toolbar_user_books">My Books</string>
+    <string name="toolbar_logout">Logout</string>
+
+    <!-- Drawer Labels -->
+    <string name="drawer_profile">Profile</string>
+    <string name="drawer_books">Bestsellers</string>
+    <string name="drawer_logout">Logout</string>
+    <string name="drawer_user_placeholder">User</string>
+    <string name="drawer_email_placeholder">user@gmail.com</string>
+
+    <!-- Bottom Labels -->
+    <string name="bottom_find_matches">Find</string>
+    <string name="bottom_user_matches">Matches</string>
+    <string name="bottom_user_books">Books</string>
+
+    <!-- User Book Item strings -->
+    <string name="user_book_item_name_placeholder">The Lord of the Rings</string>
+    <string name="user_book_item_genre">Fantasy, Adventure</string>
+
+    <string name="book_list_search_hint">Search by title...</string>
+
+    <!-- Book Item strings -->
+    <string name="book_item_name_placeholder">One Hundred Years of Solitude</string>
+    <string name="book_item_genre">1967</string>
+
+    <!-- User Match Item strings -->
+    <string name="user_match_item_name_placeholder">John Doe</string>
+    <string name="user_match_item_phone">(27) 99999-9999</string>
+
+    <string name="detalhes_do_livro">Book Details</string>
+    <string name="booklistfragment">BookListFragment</string>
+    <string name="profilefragment">ProfileFragment</string>
+    <string name="autor_desconhecido">Unknown author</string>
+    <string name="sem_descri_o_dispon_vel">No description available.</string>
+    <string name="geral">General</string>
+    <string name="removido_dos_favoritos">Removed from favorites.</string>
+    <string name="adicionado_aos_favoritos">Added to favorites.</string>
+    <string name="nenhum_livro_encontrado">No books found.</string>
+    <string name="like_enviado_para">Like sent to %1$s</string>
+    <string name="voc_e_curtem_g_neros_parecidos_e_se_curtiram">You and %1$s like similar genres and matched!</string>
+    <string name="perfil_salvo_com_sucesso">Profile saved successfully!</string>
+    <string name="digite_um_cep_v_lido_com_8_d_gitos">Enter a valid ZIP code with 8 digits.</string>
+    <string name="selecione_seu_g_nero">Select your gender...</string>
+    <string name="tenho_interesse_em">I’m interested in...</string>
+    <string name="tirar_foto">Take Photo</string>
+    <string name="escolher_da_galeria">Choose from Gallery</string>
+    <string name="foto_de_perfil">Profile Photo</string>
+    <string name="cep_n_o_encontrado">ZIP code not found.</string>
+    <string name="erro_na_conex_o_tente_novamente">Connection error. Please try again.</string>
+    <string name="remover_livro_favorito">Remove favorite book</string>
+    <string name="tem_certeza_que_deseja_remover_dos_favoritos">Are you sure you want to remove %1$s from favorites?</string>
+    <string name="sim">Yes</string>
+    <string name="n_o">No</string>
+    <string name="remover_match">Remove match</string>
+    <string name="tem_certeza_que_deseja_remover_dos_seus_matches">Are you sure you want to remove %1$s from your matches?</string>
+    <string name="erro_no_login_google">Google Sign-In error: %1$d</string>
+    <string name="falha_na_conex_o">Connection failure: %1$s</string>
+    <string name="erro_na_api">API error: %1$d</string>
+    <string name="desconhecido">Unknown</string>
+    <string name="perfil_salvo_na_nuvem_com_sucesso">Profile saved to the cloud successfully!</string>
+    <string name="erro_ao_salvar_na_nuvem">Error saving to the cloud</string>
+
+    <!-- Fetch Profile from cloud strings -->
+    <string name="fetch_user_not_logged">CRITICAL ERROR: Tried to fetch profile, but the UID is null! The user doesn’t seem to be logged in.</string>
+    <string name="fetch_init_profile">Starting profile fetch for UID: %1$s</string>
+    <string name="fetch_profile_found">Profile found in the cloud! Downloading data...</string>
+    <string name="fetch_profile_saved">Profile saved to Room successfully!</string>
+    <string name="fetch_no_document">User document does not exist in Firestore (path: users/%1$s)</string>
+    <string name="fetch_error">FAILED to fetch profile from the cloud</string>
+
+    <!-- Profile Fragment strings -->
+    <string name="profile_frag_select_genre">Please select Gender and Preference</string>
+
+    <string name="find_matches_no_more_people">There are no more new people nearby.</string>
+    <string name="user_matches_no_matches">You don’t have any matches yet.\nKeep swiping!</string>
+    <string name="user_books_no_books">You don’t have any favorite books yet!</string>
+</resources>

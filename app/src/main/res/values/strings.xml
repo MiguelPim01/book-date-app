@@ -52,6 +52,7 @@
     <!-- Find Matches Fragment strings -->
     <string name="find_matches_name_and_age">Andre Pacheco - 25</string>
     <string name="find_matches_genres">Ficção científica, Animação,\nAventura</string>
+    <string name="find_matches_no_more_people">Não há mais pessoas\nnovas por perto.</string>
 
     <!-- Firebase Messages -->
     <string name="firebase_error_user_not_found">Usuário não encontrado</string>
@@ -126,6 +127,7 @@
     <string name="desconhecido">Desconhecido</string>
     <string name="perfil_salvo_na_nuvem_com_sucesso">Perfil salvo na nuvem com sucesso!</string>
     <string name="erro_ao_salvar_na_nuvem">Erro ao salvar na nuvem</string>
+    <string name="user_matches_no_matches">Você ainda não tem matches.\nContinue deslizando!</string>
 
     <!-- Fetch Profile from cloud strings -->
     <string name="fetch_user_not_logged">ERRO GRAVE: Tentei buscar perfil, mas o UID está nulo! O usuário não parece logado.</string>
@@ -137,4 +139,7 @@
 
     <!-- Profile Fragment strings -->
     <string name="profile_frag_select_genre">Por favor, selecione Gênero e Preferência</string>
+
+    <!-- User Book Fragment strings -->
+    <string name="user_books_no_books">Você ainda não possui livros favoritos!</string>
 </resources>

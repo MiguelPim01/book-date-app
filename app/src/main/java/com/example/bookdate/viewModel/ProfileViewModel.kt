@@ -70,16 +70,16 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
         val uid = auth.currentUser?.uid
 
         if (uid == null) {
-            Log.e("FirebaseFetch", "ERRO GRAVE: Tentei buscar perfil, mas o UID está nulo! O usuário não parece logado.")
+            Log.e("FirebaseFetch", R.string.fetch_user_not_logged.toString())
             return
         }
 
-        Log.d("FirebaseFetch", "Iniciando busca do perfil para o UID: $uid")
+        Log.d("FirebaseFetch", getApplication<Application>().getString(R.string.fetch_init_profile, uid))
 
         firestore.collection("users").document(uid).get()
             .addOnSuccessListener { document ->
                 if (document != null && document.exists()) {
-                    Log.d("FirebaseFetch", "Perfil encontrado na nuvem! Baixando dados...")
+                    Log.d("FirebaseFetch", R.string.fetch_profile_found.toString())
 
                     // Puxa TODOS os dados da nuvem
                     val user = UserProfile(
@@ -98,14 +98,14 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
                     // Salva no Room para o app usar localmente
                     viewModelScope.launch(Dispatchers.IO) {
                         userDao.saveUser(user)
-                        Log.d("FirebaseFetch", "Perfil salvo no Room com sucesso!")
+                        Log.d("FirebaseFetch", R.string.fetch_profile_saved.toString())
                     }
                 } else {
-                    Log.w("FirebaseFetch", "Documento do usuário não existe no Firestore (path: users/$uid)")
+                    Log.w("FirebaseFetch", R.string.fetch_no_document.toString())
                 }
             }
             .addOnFailureListener { e ->
-                Log.e("FirebaseFetch", "FALHA ao buscar perfil na nuvem", e)
+                Log.e("FirebaseFetch", R.string.fetch_error.toString(), e)
             }
     }
 

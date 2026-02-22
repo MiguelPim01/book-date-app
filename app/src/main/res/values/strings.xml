@@ -126,4 +126,15 @@
     <string name="desconhecido">Desconhecido</string>
     <string name="perfil_salvo_na_nuvem_com_sucesso">Perfil salvo na nuvem com sucesso!</string>
     <string name="erro_ao_salvar_na_nuvem">Erro ao salvar na nuvem</string>
+
+    <!-- Fetch Profile from cloud strings -->
+    <string name="fetch_user_not_logged">ERRO GRAVE: Tentei buscar perfil, mas o UID está nulo! O usuário não parece logado.</string>
+    <string name="fetch_init_profile">Iniciando busca do perfil para o UID: %1$s</string>
+    <string name="fetch_profile_found">Perfil encontrado na nuvem! Baixando dados...</string>
+    <string name="fetch_profile_saved">Perfil salvo no Room com sucesso!</string>
+    <string name="fetch_no_document">Documento do usuário não existe no Firestore (path: users/%1$s)</string>
+    <string name="fetch_error">FALHA ao buscar perfil na nuvem</string>
+
+    <!-- Profile Fragment strings -->
+    <string name="profile_frag_select_genre">Por favor, selecione Gênero e Preferência</string>
 </resources>

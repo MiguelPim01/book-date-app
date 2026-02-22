@@ -16,12 +16,7 @@ import com.bumptech.glide.Glide
 import com.example.bookdate.R
 import com.example.bookdate.data.local.UserProfile
 import com.example.bookdate.databinding.FragmentProfileBinding
-import com.example.bookdate.network.ViaCepResponse
-import com.example.bookdate.network.ViaCepService
 import com.example.bookdate.viewModel.ProfileViewModel
-import retrofit2.Call
-import retrofit2.Callback
-import retrofit2.Response
 import com.google.firebase.auth.FirebaseAuth
 
 class ProfileFragment : Fragment(R.layout.fragment_profile) {
@@ -169,7 +164,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
             // Validação simples
             if (gender == getString(R.string.selecione_seu_g_nero) || pref == getString(R.string.tenho_interesse_em)) {
-                Toast.makeText(context, "Por favor, selecione Gênero e Preferência", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, R.string.profile_frag_select_genre, Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 

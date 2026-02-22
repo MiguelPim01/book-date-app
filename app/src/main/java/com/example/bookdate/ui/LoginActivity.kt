@@ -6,7 +6,6 @@ import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
-import androidx.room.InvalidationTracker
 import com.example.bookdate.R
 import com.example.bookdate.databinding.ActivityLoginBinding
 import com.example.bookdate.utils.AuthError

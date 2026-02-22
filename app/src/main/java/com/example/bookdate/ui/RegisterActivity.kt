@@ -3,14 +3,12 @@ package com.example.bookdate.ui
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import com.example.bookdate.R
 import com.example.bookdate.databinding.ActivityRegisterBinding
 import com.example.bookdate.utils.AuthError
-import com.example.bookdate.utils.AuthResult
 import com.example.bookdate.utils.RegisterResult
 import com.example.bookdate.viewModel.RegisterViewModel
 import com.google.android.material.snackbar.Snackbar

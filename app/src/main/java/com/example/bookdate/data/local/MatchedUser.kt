@@ -10,5 +10,7 @@ data class MatchedUser(
     val age: Int,
     val genres: String,
     val photoUrl: String = "",
-    val phone: String = "27 99999-9999"
+    val phone: String = "27 99999-9999",
+    val gender: String = "Outro",
+    val distanceKm: Int = 0
 )

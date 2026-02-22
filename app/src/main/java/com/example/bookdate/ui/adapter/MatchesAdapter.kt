@@ -34,14 +34,31 @@ class MatchesAdapter(private var matches: List<MatchedUser> = emptyList()) : Rec
         holder.name.text = "${match.name}, ${match.age}"
         holder.phone.text = match.phone
 
-        val imageUrl = ""
+        // Tenta converter a String photoUrl para um ID numérico.
+        // Se falhar (por ser URL web ou texto inválido), assume 0.
+        val imageResId = try {
+            if (match.photoUrl.isNotEmpty()) match.photoUrl.toInt() else 0
+        } catch (e: NumberFormatException) {
+            0
+        }
 
-        Glide.with(holder.itemView)
-            .load(imageUrl)
-            .placeholder(R.drawable.profile_placeholder)
-            .error(R.drawable.profile_placeholder)
-            .circleCrop()
-            .into(holder.photo)
+        if (imageResId != 0) {
+            // É uma imagem local (Drawable)
+            Glide.with(holder.itemView)
+                .load(imageResId)
+                .placeholder(R.drawable.profile_placeholder)
+                .error(R.drawable.profile_placeholder)
+                .circleCrop()
+                .into(holder.photo)
+        } else {
+            // É vazio ou URL da Web (String)
+            Glide.with(holder.itemView)
+                .load(match.photoUrl)
+                .placeholder(R.drawable.profile_placeholder)
+                .error(R.drawable.profile_placeholder)
+                .circleCrop()
+                .into(holder.photo)
+        }
 
         holder.delete.setOnClickListener {
             listener.onClick(match)

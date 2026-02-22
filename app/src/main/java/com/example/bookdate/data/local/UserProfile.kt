@@ -13,5 +13,6 @@ data class UserProfile(
     val gender: String? = null,
     val sexualPreference: String? = null,
     val cep: String? = null,
-    val address: String? = null
+    val address: String? = null,
+    val maxDistance: Int = 50
 )

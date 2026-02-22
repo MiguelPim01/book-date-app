@@ -70,7 +70,7 @@ class RegisterActivity : AppCompatActivity(), View.OnClickListener {
                 Snackbar.make(binding.root, R.string.register_diff_passwords, Snackbar.LENGTH_SHORT).show()
             }
             else {
-                registerVM.registerUser(email, pass1)
+                registerVM.registerUser(name, email, pass1)
             }
         }
         else if (v.id == R.id.register_click_back_view) {

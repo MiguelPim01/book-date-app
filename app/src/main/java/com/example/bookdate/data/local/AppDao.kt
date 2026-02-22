@@ -15,7 +15,10 @@ interface UserDao {
 @Dao
 interface BookDao {
     @Query("SELECT * FROM favorite_books")
-    fun getAllFavorites(): LiveData<List<FavoriteBook>>
+    fun getAllFavorites(): LiveData<List<FavoriteBook>> // Usado pela UI
+
+    @Query("SELECT * FROM favorite_books")
+    suspend fun getAllFavoritesList(): List<FavoriteBook> // Usado pela ViewModel
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveBook(book: FavoriteBook)

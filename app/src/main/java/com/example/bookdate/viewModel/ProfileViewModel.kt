@@ -13,6 +13,13 @@ import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
+import androidx.lifecycle.MutableLiveData
+import com.example.bookdate.network.ViaCepResponse
+import com.example.bookdate.network.ViaCepService
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+
 class ProfileViewModel(application: Application) : AndroidViewModel(application) {
 
     private val userDao = AppDatabase.getDatabase(application).userDao()
@@ -21,12 +28,58 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
 
     val userProfile: LiveData<UserProfile> = userDao.getUser()
 
+    // 1. Instância do Serviço (antes estava no Fragment)
+    private val viaCepService = ViaCepService.create()
+
+    // 2. LiveData para comunicar com a Fragment
+    private val _addressResult = MutableLiveData<String>()
+    val addressResult: LiveData<String> = _addressResult
+
+    private val _cepError = MutableLiveData<String>()
+    val cepError: LiveData<String> = _cepError
+
+    private val _isLoading = MutableLiveData<Boolean>()
+    val isLoading: LiveData<Boolean> = _isLoading
+
+    // 3. Função Lógica (O "Cozinheiro")
+    fun buscarCep(cep: String) {
+        _isLoading.value = true
+
+        viaCepService.getAddress(cep).enqueue(object : Callback<ViaCepResponse> {
+            override fun onResponse(call: Call<ViaCepResponse>, response: Response<ViaCepResponse>) {
+                _isLoading.value = false
+                val body = response.body()
+
+                if (response.isSuccessful && body != null && body.erro != true) {
+                    // A formatação da String é regra de negócio/apresentação, fica aqui no VM
+                    val addressStr = "${body.logradouro}, ${body.bairro} - ${body.localidade}/${body.uf}"
+                    _addressResult.value = addressStr
+                } else {
+                    _cepError.value = getApplication<Application>().getString(R.string.cep_n_o_encontrado)
+                }
+            }
+
+            override fun onFailure(call: Call<ViaCepResponse>, t: Throwable) {
+                _isLoading.value = false
+                _cepError.value = getApplication<Application>().getString(R.string.erro_na_conex_o_tente_novamente)
+            }
+        })
+    }
+
     fun fetchProfileFromCloud() {
-        val uid = auth.currentUser?.uid ?: return
+        val uid = auth.currentUser?.uid
+
+        if (uid == null) {
+            Log.e("FirebaseFetch", "ERRO GRAVE: Tentei buscar perfil, mas o UID está nulo! O usuário não parece logado.")
+            return
+        }
+
+        Log.d("FirebaseFetch", "Iniciando busca do perfil para o UID: $uid")
 
         firestore.collection("users").document(uid).get()
             .addOnSuccessListener { document ->
                 if (document != null && document.exists()) {
+                    Log.d("FirebaseFetch", "Perfil encontrado na nuvem! Baixando dados...")
 
                     // Puxa TODOS os dados da nuvem
                     val user = UserProfile(
@@ -34,18 +87,25 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
                         name = document.getString("name") ?: "",
                         email = document.getString("email") ?: "",
                         bio = document.getString("bio") ?: "",
-                        photoUri = document.getString("photoUri"), // Foto
-                        gender = document.getString("gender"),     // Gênero
-                        sexualPreference = document.getString("sexualPreference"), // Preferência
-                        cep = document.getString("cep"),           // CEP
-                        address = document.getString("address")    // Endereço
+                        photoUri = document.getString("photoUri"),
+                        gender = document.getString("gender"),
+                        sexualPreference = document.getString("sexualPreference"),
+                        cep = document.getString("cep"),
+                        address = document.getString("address"),
+                        maxDistance = document.getLong("maxDistance")?.toInt() ?: 50
                     )
 
                     // Salva no Room para o app usar localmente
                     viewModelScope.launch(Dispatchers.IO) {
                         userDao.saveUser(user)
+                        Log.d("FirebaseFetch", "Perfil salvo no Room com sucesso!")
                     }
+                } else {
+                    Log.w("FirebaseFetch", "Documento do usuário não existe no Firestore (path: users/$uid)")
                 }
+            }
+            .addOnFailureListener { e ->
+                Log.e("FirebaseFetch", "FALHA ao buscar perfil na nuvem", e)
             }
     }
 
@@ -68,7 +128,8 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
                 "gender" to user.gender,
                 "sexualPreference" to user.sexualPreference,
                 "cep" to user.cep,
-                "address" to user.address
+                "address" to user.address,
+                "maxDistance" to user.maxDistance
             )
 
             firestore.collection("users").document(uid)

@@ -16,6 +16,7 @@ import com.example.bookdate.viewModel.MainViewModel
 import com.example.bookdate.viewModel.BookViewModel
 import com.example.bookdate.viewModel.ProfileViewModel
 import com.example.bookdate.viewModel.UserMatchesViewModel
+import androidx.appcompat.app.AppCompatDelegate
 
 class MainActivity : AppCompatActivity(), View.OnClickListener {
 
@@ -28,6 +29,8 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -39,7 +42,8 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
         // Chamando as funções para baixar os dados da nuvem
         profileViewModel.fetchProfileFromCloud()
         bookViewModel.fetchFavoritesFromCloud()
-        userMatchesViewModel.fetchMatchesAndSwipesFromCloud()
+        // comentado para podermos testar sem que ele lembre todas as pessoas que já viu
+        // userMatchesViewModel.fetchMatchesAndSwipesFromCloud()
 
         // Configuração do Menu da Toolbar (Logout)
         binding.toolbar.inflateMenu(R.menu.menu_toolbar)

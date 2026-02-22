@@ -32,7 +32,6 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
     private var currentPhotoUri: String? = null
     private var isEditing = false // Controla o estado da tela
-    private val viaCepService = ViaCepService.create()
 
     // 1. Lançador da Galeria
     private val pickGalleryMedia = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -84,16 +83,48 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
                 binding.etCep.setText(it.cep)
                 binding.etAddress.setText(it.address)
 
-                // Carrega Imagem
+                binding.etMaxDistance.setText(it.maxDistance.toString())
+
+                // Carrega Imagem com Tratamento de Erro (A CORREÇÃO ESTÁ AQUI)
                 currentPhotoUri = it.photoUri
+
                 if (!currentPhotoUri.isNullOrEmpty()) {
-                    Glide.with(this).load(Uri.parse(currentPhotoUri)).circleCrop().into(binding.ivProfileImage)
+                    Glide.with(this)
+                        .load(Uri.parse(currentPhotoUri))
+                        .placeholder(R.drawable.profile_placeholder) // Mostra enquanto carrega
+                        .error(R.drawable.profile_placeholder)       // Mostra se der erro (ex: arquivo deletado)
+                        .circleCrop()
+                        .into(binding.ivProfileImage)
+                } else {
+                    // Se não tiver URI salva, garante o placeholder
+                    Glide.with(this)
+                        .load(R.drawable.profile_placeholder)
+                        .circleCrop()
+                        .into(binding.ivProfileImage)
                 }
 
                 // Ajusta Spinners
                 setSpinnerSelection(binding.spinnerGender, R.array.genders_array, it.gender)
                 setSpinnerSelection(binding.spinnerPreference, R.array.preferences_array, it.sexualPreference)
             }
+        }
+
+        // Observa o resultado do endereço
+        viewModel.addressResult.observe(viewLifecycleOwner) { address ->
+            binding.etAddress.setText(address)
+            binding.btnSearchCep.isEnabled = true
+        }
+
+        // Observa erros de CEP
+        viewModel.cepError.observe(viewLifecycleOwner) { errorMessage ->
+            Toast.makeText(context, errorMessage, Toast.LENGTH_SHORT).show()
+            binding.etAddress.setText("")
+            binding.btnSearchCep.isEnabled = true
+        }
+
+        // Controla Loading
+        viewModel.isLoading.observe(viewLifecycleOwner) { loading ->
+            binding.btnSearchCep.isEnabled = !loading
         }
     }
 
@@ -117,20 +148,11 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
             toggleEditMode(true)
         }
 
-        // Clique em Salvar
-        binding.btnSaveProfile.setOnClickListener {
-            // ... (seu código de salvar no ViewModel continua igual) ...
-
-            // Após salvar, trava a tela de novo
-            toggleEditMode(false)
-            Toast.makeText(context, getString(R.string.perfil_salvo_com_sucesso), Toast.LENGTH_SHORT).show()
-        }
-
         // Buscar CEP
         binding.btnSearchCep.setOnClickListener {
             val cep = binding.etCep.text.toString().replace("-", "").trim()
             if (cep.length == 8) {
-                buscarCep(cep)
+                viewModel.buscarCep(cep)
             } else {
                 Toast.makeText(context,
                     getString(R.string.digite_um_cep_v_lido_com_8_d_gitos), Toast.LENGTH_SHORT).show()
@@ -142,22 +164,35 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
             val gender = binding.spinnerGender.selectedItem.toString()
             val pref = binding.spinnerPreference.selectedItem.toString()
 
+            val distStr = binding.etMaxDistance.text.toString()
+            val distInt = distStr.toIntOrNull() ?: 50
+
+            // Validação simples
             if (gender == getString(R.string.selecione_seu_g_nero) || pref == getString(R.string.tenho_interesse_em)) {
+                Toast.makeText(context, "Por favor, selecione Gênero e Preferência", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
             val newUser = UserProfile(
                 name = binding.etProfileName.text.toString().trim(),
-                email = binding.etProfileEmail.text.toString(), // Email geralmente não editável (vem do Auth)
+                email = binding.etProfileEmail.text.toString(),
                 bio = binding.etProfileBio.text.toString().trim(),
                 photoUri = currentPhotoUri,
                 gender = gender,
                 sexualPreference = pref,
                 cep = binding.etCep.text.toString().trim(),
-                address = binding.etAddress.text.toString().trim()
+                address = binding.etAddress.text.toString().trim(),
+                maxDistance = distInt
             )
-            viewModel.saveProfile(newUser) // Reutiliza a função q vc já tem no ViewModel
+
+            // 1. Salva
+            viewModel.saveProfile(newUser)
+
+            // 2. Feedback visual
             Toast.makeText(context, getString(R.string.perfil_salvo_com_sucesso), Toast.LENGTH_SHORT).show()
+
+            // 3. Trava a tela novamente (Isso estava faltando no segundo bloco!)
+            toggleEditMode(false)
         }
     }
 
@@ -169,6 +204,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
         binding.etProfileName.isEnabled = enable
         binding.etProfileBio.isEnabled = enable
         binding.etCep.isEnabled = enable
+        binding.etMaxDistance.isEnabled = enable
         // Endereço (etAddress) geralmente fica sempre 'false' pois é preenchido pela API do CEP
 
         // Ativa/Desativa Spinners
@@ -206,31 +242,6 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
             bitmap.compress(Bitmap.CompressFormat.JPEG, 90, out)
         }
         return Uri.fromFile(file)
-    }
-
-    private fun buscarCep(cep: String) {
-        binding.btnSearchCep.isEnabled = false // Evita cliques múltiplos
-
-        viaCepService.getAddress(cep).enqueue(object : Callback<ViaCepResponse> {
-            override fun onResponse(call: Call<ViaCepResponse>, response: Response<ViaCepResponse>) {
-                binding.btnSearchCep.isEnabled = true
-                val body = response.body()
-
-                if (response.isSuccessful && body != null && body.erro != true) {
-                    val addressStr = "${body.logradouro}, ${body.bairro} - ${body.localidade}/${body.uf}"
-                    binding.etAddress.setText(addressStr)
-                } else {
-                    Toast.makeText(context,
-                        getString(R.string.cep_n_o_encontrado), Toast.LENGTH_SHORT).show()
-                    binding.etAddress.setText("")
-                }
-            }
-            override fun onFailure(call: Call<ViaCepResponse>, t: Throwable) {
-                binding.btnSearchCep.isEnabled = true
-                Toast.makeText(context,
-                    getString(R.string.erro_na_conex_o_tente_novamente), Toast.LENGTH_SHORT).show()
-            }
-        })
     }
 
     override fun onDestroyView() {

@@ -3,6 +3,14 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
+    <color name="book_heart_full">#FF4D8D</color>
+    <color name="book_heart_empty">#BDBDBD</color>
+    <color name="full_black">#FFFFFF</color>
+    <color name="letter_gray">#B0B0B0</color>
+    <color name="little_letter">#2A0D17</color>
+    <color name="heart_green">#66BB6A</color>
+    <color name="matches_background">#121212</color>
+
     <color name="md_theme_primary">#FFB59F</color>
     <color name="md_theme_onPrimary">#561F0E</color>
     <color name="md_theme_primaryContainer">#723522</color>

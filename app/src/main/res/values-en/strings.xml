@@ -143,4 +143,21 @@
     <string name="find_matches_no_more_people">There are no more new people nearby.</string>
     <string name="user_matches_no_matches">You don’t have any matches yet.\nKeep swiping!</string>
     <string name="user_books_no_books">You don’t have any favorite books yet!</string>
+
+    <string name="google_sign_in">Sign in with Google</string>
+    <string name="dialog_match_phrase">It\'s a match!</string>
+    <string name="dialog_match_description">You and Ana Clara liked each other!</string>
+    <string name="dialog_match_scroll">Keep swiping</string>
+    <string name="incomplete_profile">Incomplete profile</string>
+    <string name="incomplete_profile_message">Finish setting up your profile and select at least 3 favorite books before you start browsing.</string>
+
+    <string name="_profile_name">Name</string>
+    <string name="_profile_email">Email</string>
+    <string name="_profile_bio">Bio / About me</string>
+    <string name="_profile_genre">Gender</string>
+    <string name="_profile_sexual">Sexual preference</string>
+    <string name="_profile_cep">ZIP code</string>
+    <string name="_profile_adress">Address</string>
+    <string name="_profile_max_dist">Maximum distance (km)</string>
+    <string name="_profile_search">Search</string>
 </resources>

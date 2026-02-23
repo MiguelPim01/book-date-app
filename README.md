@@ -1,3 +1,5 @@
+Link do vídeo de apresentação: https://youtu.be/oQ8urVtaQ1w
+
 # BookDate 📚💘
 
 BookDate é um app de relacionamento para pessoas que gostam de ler. A ideia é simples: você escolhe seus livros favoritos, o app entende seus gostos literários e te apresenta pessoas com afinidade — aí é só dar match e começar a conversa.

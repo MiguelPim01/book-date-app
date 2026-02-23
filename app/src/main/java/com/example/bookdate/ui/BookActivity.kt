@@ -1,9 +1,9 @@
 package com.example.bookdate.ui
 
-import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider
 import com.bumptech.glide.Glide
 import com.example.bookdate.R
@@ -169,11 +169,11 @@ class BookActivity : AppCompatActivity(), View.OnClickListener {
         if (isFavorite) {
             // Coração cheio e vermelho
             binding.bookDetailsFavorite.setImageResource(R.drawable.ic_heart_filled)
-            binding.bookDetailsFavorite.setColorFilter(Color.parseColor(R.color.book_heart_full.toString()))
+            binding.bookDetailsFavorite.setColorFilter(ContextCompat.getColor(this, R.color.book_heart_full))
         } else {
             // Coração vazio e preto/cinza
             binding.bookDetailsFavorite.setImageResource(R.drawable.fav_heart)
-            binding.bookDetailsFavorite.setColorFilter(Color.parseColor(R.color.book_heart_empty.toString()))
+            binding.bookDetailsFavorite.setColorFilter(ContextCompat.getColor(this, R.color.book_heart_empty))
         }
     }
 

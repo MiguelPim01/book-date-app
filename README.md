@@ -1,5 +1,3 @@
-# 2025-2-proj-final-book-date
-
 # BookDate 📚💘
 
 BookDate é um app de relacionamento para pessoas que gostam de ler. A ideia é simples: você escolhe seus livros favoritos, o app entende seus gostos literários e te apresenta pessoas com afinidade — aí é só dar match e começar a conversa.
@@ -157,7 +155,6 @@ Ao sair:
   - o usuário tenha poucos livros favoritos
 - O usuário não fica vendo as mesmas pessoas repetidas: swipes são registrados.
 
----
 
 ## Navegação (visão geral)
 
@@ -171,4 +168,12 @@ Ao sair:
   - Bestsellers / Explorar
   - Logout
 
----
+## Testes Unitários
+
+Execute na raiz do projeto:
+
+```bash
+./gradlew :app:testDebugUnitTest
+```
+
+Para vizualizar o relatório em html acesse o arquivo `app/build/reports/tests/testDebugUnitTest/index.html`
